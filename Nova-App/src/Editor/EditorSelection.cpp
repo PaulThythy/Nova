@@ -62,30 +62,8 @@ namespace Nova::App::Editor {
             return false;
 
         const AABB& local = nodes.front().m_Bounds;
-        const glm::mat4 transform = scene.GetWorldTransform(entity);
-
-        const glm::vec3 corners[8] = {
-            { local.m_Min.x, local.m_Min.y, local.m_Min.z },
-            { local.m_Max.x, local.m_Min.y, local.m_Min.z },
-            { local.m_Min.x, local.m_Max.y, local.m_Min.z },
-            { local.m_Max.x, local.m_Max.y, local.m_Min.z },
-            { local.m_Min.x, local.m_Min.y, local.m_Max.z },
-            { local.m_Max.x, local.m_Min.y, local.m_Max.z },
-            { local.m_Min.x, local.m_Max.y, local.m_Max.z },
-            { local.m_Max.x, local.m_Max.y, local.m_Max.z },
-        };
-
-        bool first = true;
-        for (const glm::vec3& corner : corners) {
-            const glm::vec3 world = glm::vec3(transform * glm::vec4(corner, 1.0f));
-            if (first) {
-                outBounds = AABB(world, world);
-                first = false;
-            } else {
-                outBounds.Expand(world);
-            }
-        }
-        return !first;
+        outBounds = TransformAABB(local, scene.GetWorldTransform(entity));
+        return true;
     }
 
     entt::entity EditorSelection::PickEntityAtViewportUV(Nova::Core::Scene::Scene& scene, const Camera& camera, float u, float v, AABB* outWorldAabb) {

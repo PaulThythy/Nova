@@ -87,32 +87,6 @@ glm::mat4 MakeObjectModel(const glm::vec3& position, const glm::vec3& axis, floa
     return model;
 }
 
-/** World-space AABB of a local AABB after `model` (rotation included → box grows, stays axis-aligned). */
-AABB TransformAABB(const AABB& local, const glm::mat4& model) {
-    const glm::vec3 corners[8] = {
-        { local.m_Min.x, local.m_Min.y, local.m_Min.z },
-        { local.m_Max.x, local.m_Min.y, local.m_Min.z },
-        { local.m_Min.x, local.m_Max.y, local.m_Min.z },
-        { local.m_Max.x, local.m_Max.y, local.m_Min.z },
-        { local.m_Min.x, local.m_Min.y, local.m_Max.z },
-        { local.m_Max.x, local.m_Min.y, local.m_Max.z },
-        { local.m_Min.x, local.m_Max.y, local.m_Max.z },
-        { local.m_Max.x, local.m_Max.y, local.m_Max.z },
-    };
-
-    AABB world;
-    bool first = true;
-    for (const glm::vec3& corner : corners) {
-        const glm::vec3 p = glm::vec3(model * glm::vec4(corner, 1.0f));
-        if (first) {
-            world = AABB(p, p);
-            first = false;
-        } else {
-            world.Expand(p);
-        }
-    }
-    return world;
-}
 
 GPUInstancingLayer::GPUInstancingLayer() : Layer("GPUInstancingLayer") {}
 

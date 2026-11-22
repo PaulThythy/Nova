@@ -519,8 +519,11 @@ namespace Nova::App {
 
                 const glm::mat4 entityTransform = m_Scene->GetWorldTransform(entity);
                 for (const auto& node : mc.m_AABBTree.GetNodes()) {
+                    // Transform corners then re-bound so the debug box stays world axis-aligned.
+                    const Nova::Core::Math::AABB worldBounds =
+                        Nova::Core::Math::TransformAABB(node.m_Bounds, entityTransform);
                     Nova::Core::Renderer::RHI::InstanceGPU& instance = m_AABBInstances.emplace_back();
-                    instance.m_Model = entityTransform * Nova::Core::Math::AABBToModelMatrix(node.m_Bounds);
+                    instance.m_Model = Nova::Core::Math::AABBToModelMatrix(worldBounds);
                     instance.m_MaterialIndex = 0;
                 }
             }
