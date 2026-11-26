@@ -1,6 +1,7 @@
 #include "SDLLayer.h"
 
 #include <algorithm>
+#include <cmath>
 #include <iterator>
 
 #include <SDL3/SDL.h>
@@ -38,21 +39,22 @@ void SDLLayer::OnAttach() {
     }
     NV_LOG_INFO("SDLLayer: SDL_Renderer ready");
 
-    RegenerateParticles();
+    SyncParticleCount();
     NV_LOG_INFO("SDLLayer: particles spawned");
 }
 
 void SDLLayer::OnDetach() {
     NV_LOG_INFO("SDLLayer detached");
 
-    Nova::Core::Application::Get().GetImGuiLayer().DestroyImGuiBackend(Nova::Core::GraphicsAPI::SDLRenderer);
+    Nova::Core::Application::Get().GetImGuiLayer().DestroyImGuiBackend(
+        Nova::Core::GraphicsAPI::SDLRenderer);
 
     m_Particles.clear();
     m_QuadtreeDebugBounds.clear();
     m_Renderer = nullptr;
 }
 
-void SDLLayer::RegenerateParticles() {
+void SDLLayer::SyncParticleCount() {
     const std::size_t target = static_cast<std::size_t>(std::max(0, m_ParticleCount));
 
     if (m_Particles.size() == target)
@@ -75,13 +77,48 @@ void SDLLayer::RegenerateParticles() {
                        std::make_move_iterator(extra.end()));
 }
 
-void SDLLayer::RebuildQuadtree(float boundsW, float boundsH) {
-    m_Quadtree.Reset(QuadBounds{0.0f, 0.0f, boundsW, boundsH},
-                     m_QuadtreeCapacity,
-                     m_QuadtreeMaxDepth);
-    for (std::size_t i = 0; i < m_Particles.size(); ++i)
-        m_Quadtree.Insert(i, m_Particles[i].m_Position);
+void SDLLayer::RegenerateParticles() {
+    m_Particles.clear();
+    SyncParticleCount();
+}
+
+void SDLLayer::RefreshQuadtreeDebug(float boundsW, float boundsH, bool treeAlreadyBuilt) {
+    if (!m_ShowQuadtree) {
+        m_QuadtreeDebugBounds.clear();
+        return;
+    }
+
+    if (!treeAlreadyBuilt) {
+        Particle::BuildQuadtree(m_Quadtree,
+                                m_Particles,
+                                boundsW,
+                                boundsH,
+                                m_QuadtreeCapacity,
+                                m_QuadtreeMaxDepth);
+    }
     m_Quadtree.CollectBounds(m_QuadtreeDebugBounds);
+}
+
+void SDLLayer::RenderParticle(const Particle& particle) const {
+    if (!m_Renderer)
+        return;
+
+    SDL_SetRenderDrawColor(m_Renderer, particle.m_Red, particle.m_Green, particle.m_Blue, 255);
+
+    const float r2 = particle.m_Radius * particle.m_Radius;
+    const int minX = static_cast<int>(std::floor(particle.m_Position.x - particle.m_Radius));
+    const int maxX = static_cast<int>(std::ceil(particle.m_Position.x + particle.m_Radius));
+    const int minY = static_cast<int>(std::floor(particle.m_Position.y - particle.m_Radius));
+    const int maxY = static_cast<int>(std::ceil(particle.m_Position.y + particle.m_Radius));
+
+    for (int y = minY; y <= maxY; ++y) {
+        for (int x = minX; x <= maxX; ++x) {
+            const float dx = static_cast<float>(x) + 0.5f - particle.m_Position.x;
+            const float dy = static_cast<float>(y) + 0.5f - particle.m_Position.y;
+            if (dx * dx + dy * dy <= r2)
+                SDL_RenderPoint(m_Renderer, static_cast<float>(x), static_cast<float>(y));
+        }
+    }
 }
 
 void SDLLayer::RenderQuadtree() const {
@@ -96,7 +133,7 @@ void SDLLayer::RenderQuadtree() const {
 }
 
 void SDLLayer::OnUpdate(float dt) {
-    RegenerateParticles();
+    SyncParticleCount();
 
     if (m_Particles.empty()) {
         m_QuadtreeDebugBounds.clear();
@@ -115,33 +152,24 @@ void SDLLayer::OnUpdate(float dt) {
         p.Update(dt, boundsW, boundsH);
     }
 
+    bool quadtreeBuilt = false;
     if (m_CollisionsEnabled) {
+        ParticleCollisionSettings settings;
         if (m_UseQuadtree) {
-            Particle::ResolveCollisions(m_Particles,
-                                        m_Quadtree,
-                                        boundsW,
-                                        boundsH,
-                                        m_QuadtreeCapacity,
-                                        m_QuadtreeMaxDepth);
-            if (m_ShowQuadtree)
-                m_Quadtree.CollectBounds(m_QuadtreeDebugBounds);
-            else
-                m_QuadtreeDebugBounds.clear();
-        } else {
-            Particle::ResolveCollisions(m_Particles);
-            if (m_ShowQuadtree)
-                RebuildQuadtree(boundsW, boundsH);
-            else
-                m_QuadtreeDebugBounds.clear();
+            settings.quadtree = &m_Quadtree;
+            settings.boundsWidth = boundsW;
+            settings.boundsHeight = boundsH;
+            settings.capacity = m_QuadtreeCapacity;
+            settings.maxDepth = m_QuadtreeMaxDepth;
+            quadtreeBuilt = true;
         }
+        Particle::ResolveCollisions(m_Particles, settings);
 
         for (Particle& p : m_Particles)
             p.EnforceBounds(boundsW, boundsH);
-    } else if (m_ShowQuadtree) {
-        RebuildQuadtree(boundsW, boundsH);
-    } else {
-        m_QuadtreeDebugBounds.clear();
     }
+
+    RefreshQuadtreeDebug(boundsW, boundsH, quadtreeBuilt);
 }
 
 void SDLLayer::OnBegin() {}
@@ -154,7 +182,7 @@ void SDLLayer::OnRender() {
         RenderQuadtree();
 
     for (const Particle& p : m_Particles)
-        p.Render(m_Renderer);
+        RenderParticle(p);
 }
 
 void SDLLayer::OnEnd() {}
@@ -162,9 +190,11 @@ void SDLLayer::OnEnd() {}
 void SDLLayer::OnImGuiRender() {
     ImGui::Begin("SDLLayer");
     ImGui::Text("Graphics API: SDLRenderer");
+
     const float fps = ImGui::GetIO().Framerate;
     ImGui::Text("%.1f FPS (%.3f ms)", fps, fps > 0.0f ? 1000.0f / fps : 0.0f);
     ImGui::Text("Active particles: %zu", m_Particles.size());
+
     ImGui::SliderInt("Particle count", &m_ParticleCount, 0, 1000);
     ImGui::SliderFloat("Gravity Y", &m_GravityY, -1000.0f, 1000.0f, "%.0f px/s²");
     ImGui::Checkbox("Particle collisions", &m_CollisionsEnabled);
@@ -179,10 +209,9 @@ void SDLLayer::OnImGuiRender() {
     if (m_ShowQuadtree)
         ImGui::Text("Debug cells: %zu", m_QuadtreeDebugBounds.size());
 
-    if (ImGui::Button("Regenerate")) {
-        m_Particles.clear();
+    if (ImGui::Button("Regenerate"))
         RegenerateParticles();
-    }
+
     ImGui::Text("Press SPACE to transition to VulkanLayer");
     ImGui::End();
 }

@@ -21,7 +21,7 @@ struct QuadBounds {
 
 /**
  * Point quadtree storing external indices (e.g. into a particle array).
- * Renderer / API agnostic — safe to reuse from SDL or Vulkan layers.
+ * Renderer / API agnostic — reusable from SDL or Vulkan layers.
  *
  * Subdivision triggers when a leaf exceeds `capacity`, until `maxDepth`.
  */
@@ -33,17 +33,13 @@ public:
     void Reset(const QuadBounds& bounds, int capacity, int maxDepth);
     void Clear();
 
-    /** Insert a point identified by an external index. */
     bool Insert(std::size_t index, const glm::vec2& point);
-
-    /** Gather indices whose points lie inside the query circle. */
     void Query(const glm::vec2& center, float radius, std::vector<std::size_t>& out) const;
-
-    /** All node rectangles (for debug drawing). */
     void CollectBounds(std::vector<QuadBounds>& out) const;
 
     int Capacity() const { return m_Capacity; }
     int MaxDepth() const { return m_MaxDepth; }
+    bool Empty() const { return m_Root == nullptr; }
 
 private:
     struct Entry {
@@ -52,7 +48,7 @@ private:
     };
 
     struct Node {
-        QuadBounds bounds;
+        QuadBounds bounds{};
         int depth = 0;
         std::vector<Entry> entries;
         std::unique_ptr<Node> children[4]; // NW, NE, SW, SE
@@ -62,7 +58,7 @@ private:
 
     void Subdivide(Node& node);
     bool InsertInto(Node& node, std::size_t index, const glm::vec2& point);
-    void QueryNode(const Node& node, const glm::vec2& center, float radius,
+    void QueryNode(const Node& node, const glm::vec2& center, float radius, float radiusSq,
                    std::vector<std::size_t>& out) const;
     void CollectBoundsNode(const Node& node, std::vector<QuadBounds>& out) const;
 

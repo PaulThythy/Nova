@@ -1,10 +1,13 @@
 #include "Particle.h"
 #include "Quadtree.h"
 
+#include <algorithm>
 #include <cmath>
 #include <random>
 
-namespace {
+constexpr float kEpsilon = 1e-6f;
+constexpr float kRestitution = 0.9f;
+constexpr float kPi = 3.14159265358979323846f;
 
 std::mt19937& Rng() {
     static std::mt19937 engine{std::random_device{}()};
@@ -12,13 +15,11 @@ std::mt19937& Rng() {
 }
 
 float RandFloat(float min, float max) {
-    std::uniform_real_distribution<float> dist(min, max);
-    return dist(Rng());
+    return std::uniform_real_distribution<float>(min, max)(Rng());
 }
 
 int RandInt(int min, int max) {
-    std::uniform_int_distribution<int> dist(min, max);
-    return dist(Rng());
+    return std::uniform_int_distribution<int>(min, max)(Rng());
 }
 
 void BounceAxis(float& pos, float& prev, float radius, float minBound, float maxBound) {
@@ -32,10 +33,7 @@ void BounceAxis(float& pos, float& prev, float radius, float minBound, float max
 }
 
 void ResolvePair(Particle& a, Particle& b) {
-    constexpr float kEpsilon = 1e-6f;
-    constexpr float kRestitution = 0.9f;
-
-    glm::vec2 delta = b.m_Position - a.m_Position;
+    const glm::vec2 delta = b.m_Position - a.m_Position;
     const float distSq = glm::dot(delta, delta);
     const float minDist = a.m_Radius + b.m_Radius;
     if (distSq >= minDist * minDist)
@@ -66,6 +64,7 @@ void ResolvePair(Particle& a, Particle& b) {
     a.m_PreviousPosition -= corrA;
     b.m_PreviousPosition += corrB;
 
+    // Relative velocity of B wrt A; normal A -> B. Separating if > 0.
     const float velAlongNormal = glm::dot(velB - velA, normal);
     if (velAlongNormal > 0.0f)
         return;
@@ -85,37 +84,7 @@ float MaxRadius(const std::vector<Particle>& particles) {
     return maxR;
 }
 
-void BuildQuadtree(Quadtree& tree,
-                   const std::vector<Particle>& particles,
-                   float boundsWidth,
-                   float boundsHeight,
-                   int capacity,
-                   int maxDepth) {
-    tree.Reset(QuadBounds{0.0f, 0.0f, boundsWidth, boundsHeight}, capacity, maxDepth);
-    for (std::size_t i = 0; i < particles.size(); ++i)
-        tree.Insert(i, particles[i].m_Position);
-}
-
-} // namespace
-
-void Particle::EnforceBounds(float boundsWidth, float boundsHeight) {
-    BounceAxis(m_Position.x, m_PreviousPosition.x, m_Radius, 0.0f, boundsWidth);
-    BounceAxis(m_Position.y, m_PreviousPosition.y, m_Radius, 0.0f, boundsHeight);
-}
-
-void Particle::Update(float dt, float boundsWidth, float boundsHeight) {
-    if (dt <= 0.0f)
-        return;
-
-    const glm::vec2 current = m_Position;
-    m_Position = m_Position * 2.0f - m_PreviousPosition + m_Acceleration * (dt * dt);
-    m_PreviousPosition = current;
-
-    EnforceBounds(boundsWidth, boundsHeight);
-    m_Velocity = (m_Position - m_PreviousPosition) / dt;
-}
-
-void Particle::ResolveCollisions(std::vector<Particle>& particles, int iterations) {
+void ResolveBruteForce(std::vector<Particle>& particles, int iterations) {
     for (int iter = 0; iter < iterations; ++iter) {
         for (std::size_t i = 0; i < particles.size(); ++i) {
             for (std::size_t j = i + 1; j < particles.size(); ++j)
@@ -124,19 +93,19 @@ void Particle::ResolveCollisions(std::vector<Particle>& particles, int iteration
     }
 }
 
-void Particle::ResolveCollisions(std::vector<Particle>& particles,
-                                 Quadtree& tree,
-                                 float boundsWidth,
-                                 float boundsHeight,
-                                 int capacity,
-                                 int maxDepth,
-                                 int iterations) {
+void ResolveWithQuadtree(std::vector<Particle>& particles,
+                         Quadtree& tree,
+                         float boundsWidth,
+                         float boundsHeight,
+                         int capacity,
+                         int maxDepth,
+                         int iterations) {
     std::vector<std::size_t> candidates;
     candidates.reserve(64);
+    const float maxR = MaxRadius(particles);
 
     for (int iter = 0; iter < iterations; ++iter) {
-        BuildQuadtree(tree, particles, boundsWidth, boundsHeight, capacity, maxDepth);
-        const float maxR = MaxRadius(particles);
+        Particle::BuildQuadtree(tree, particles, boundsWidth, boundsHeight, capacity, maxDepth);
 
         for (std::size_t i = 0; i < particles.size(); ++i) {
             Particle& a = particles[i];
@@ -150,29 +119,50 @@ void Particle::ResolveCollisions(std::vector<Particle>& particles,
     }
 }
 
-void Particle::Render(SDL_Renderer* renderer) const {
-    if (!renderer)
+void Particle::EnforceBounds(float boundsWidth, float boundsHeight) {
+    BounceAxis(m_Position.x, m_PreviousPosition.x, m_Radius, 0.0f, boundsWidth);
+    BounceAxis(m_Position.y, m_PreviousPosition.y, m_Radius, 0.0f, boundsHeight);
+}
+
+void Particle::Update(float dt, float boundsWidth, float boundsHeight) {
+    if (dt <= 0.0f)
         return;
 
-    SDL_SetRenderDrawColor(renderer,
-                           static_cast<Uint8>(m_Red),
-                           static_cast<Uint8>(m_Green),
-                           static_cast<Uint8>(m_Blue),
-                           255);
+    // Verlet: x_{n+1} = 2 x_n - x_{n-1} + a * dt^2
+    const glm::vec2 current = m_Position;
+    m_Position = m_Position * 2.0f - m_PreviousPosition + m_Acceleration * (dt * dt);
+    m_PreviousPosition = current;
 
-    const float r2 = m_Radius * m_Radius;
-    const int minX = static_cast<int>(std::floor(m_Position.x - m_Radius));
-    const int maxX = static_cast<int>(std::ceil(m_Position.x + m_Radius));
-    const int minY = static_cast<int>(std::floor(m_Position.y - m_Radius));
-    const int maxY = static_cast<int>(std::ceil(m_Position.y + m_Radius));
+    EnforceBounds(boundsWidth, boundsHeight);
+    m_Velocity = (m_Position - m_PreviousPosition) / dt;
+}
 
-    for (int y = minY; y <= maxY; ++y) {
-        for (int x = minX; x <= maxX; ++x) {
-            const float dx = static_cast<float>(x) + 0.5f - m_Position.x;
-            const float dy = static_cast<float>(y) + 0.5f - m_Position.y;
-            if (dx * dx + dy * dy <= r2)
-                SDL_RenderPoint(renderer, static_cast<float>(x), static_cast<float>(y));
-        }
+void Particle::BuildQuadtree(Quadtree& tree,
+                             const std::vector<Particle>& particles,
+                             float boundsWidth,
+                             float boundsHeight,
+                             int capacity,
+                             int maxDepth) {
+    tree.Reset(QuadBounds{0.0f, 0.0f, boundsWidth, boundsHeight}, capacity, maxDepth);
+    for (std::size_t i = 0; i < particles.size(); ++i)
+        tree.Insert(i, particles[i].m_Position);
+}
+
+void Particle::ResolveCollisions(std::vector<Particle>& particles,
+                                 const ParticleCollisionSettings& settings) {
+    if (particles.empty() || settings.iterations <= 0)
+        return;
+
+    if (settings.quadtree) {
+        ResolveWithQuadtree(particles,
+                            *settings.quadtree,
+                            settings.boundsWidth,
+                            settings.boundsHeight,
+                            settings.capacity,
+                            settings.maxDepth,
+                            settings.iterations);
+    } else {
+        ResolveBruteForce(particles, settings.iterations);
     }
 }
 
@@ -184,7 +174,6 @@ std::vector<Particle> Particle::GenerateRandom(std::size_t count, float width, f
     constexpr float kMinRadius = 4.0f;
     constexpr float kMaxRadius = 18.0f;
     constexpr float kMassDensity = 1.0f;
-    constexpr float kPi = 3.14159265358979323846f;
     constexpr float kMaxSpeed = 280.0f;
 
     for (std::size_t i = 0; i < count; ++i) {
@@ -206,9 +195,9 @@ std::vector<Particle> Particle::GenerateRandom(std::size_t count, float width, f
         p.m_PreviousPosition = p.m_Position - p.m_Velocity * kAssumedDt;
         p.m_Acceleration = {0.0f, 0.0f};
 
-        p.m_Red = RandInt(40, 255);
-        p.m_Green = RandInt(40, 255);
-        p.m_Blue = RandInt(40, 255);
+        p.m_Red = static_cast<std::uint8_t>(RandInt(40, 255));
+        p.m_Green = static_cast<std::uint8_t>(RandInt(40, 255));
+        p.m_Blue = static_cast<std::uint8_t>(RandInt(40, 255));
 
         particles.push_back(p);
     }

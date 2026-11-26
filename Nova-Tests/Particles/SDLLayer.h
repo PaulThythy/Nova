@@ -27,8 +27,11 @@ public:
 
 private:
     bool OnKeyPressed(Nova::Core::Events::KeyPressedEvent& e);
+
+    void SyncParticleCount();
     void RegenerateParticles();
-    void RebuildQuadtree(float boundsW, float boundsH);
+    void RefreshQuadtreeDebug(float boundsW, float boundsH, bool treeAlreadyBuilt);
+    void RenderParticle(const Particle& particle) const;
     void RenderQuadtree() const;
 
     SDL_Renderer* m_Renderer = nullptr;
@@ -42,7 +45,7 @@ private:
 
     bool m_UseQuadtree = false;
     bool m_ShowQuadtree = false;
-    int m_QuadtreeCapacity = 4;  // max particles per leaf before split
+    int m_QuadtreeCapacity = 4;
     int m_QuadtreeMaxDepth = 8;
 };
 

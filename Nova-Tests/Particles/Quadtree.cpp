@@ -30,9 +30,6 @@ void Quadtree::Reset(const QuadBounds& bounds, int capacity, int maxDepth) {
     m_Root = std::make_unique<Node>();
     m_Root->bounds = bounds;
     m_Root->depth = 0;
-    m_Root->entries.clear();
-    for (auto& child : m_Root->children)
-        child.reset();
 }
 
 void Quadtree::Clear() {
@@ -60,18 +57,18 @@ void Quadtree::Subdivide(Node& node) {
     node.children[2] = makeChild(x, y + hh);      // SW
     node.children[3] = makeChild(x + hw, y + hh); // SE
 
-    std::vector<Entry> pending = std::move(node.entries);
+    const std::vector<Entry> pending = std::move(node.entries);
     node.entries.clear();
     for (const Entry& e : pending) {
         bool placed = false;
-        for (int i = 0; i < 4; ++i) {
-            if (InsertInto(*node.children[i], e.index, e.point)) {
+        for (auto& child : node.children) {
+            if (InsertInto(*child, e.index, e.point)) {
                 placed = true;
                 break;
             }
         }
         if (!placed)
-            node.entries.push_back(e); // on edge / numerical boundary
+            node.entries.push_back(e); // shared edge / numerical boundary
     }
 }
 
@@ -86,12 +83,11 @@ bool Quadtree::InsertInto(Node& node, std::size_t index, const glm::vec2& point)
         return true;
     }
 
-    for (int i = 0; i < 4; ++i) {
-        if (InsertInto(*node.children[i], index, point))
+    for (auto& child : node.children) {
+        if (InsertInto(*child, index, point))
             return true;
     }
 
-    // Point on a shared edge: keep on this internal node
     node.entries.push_back(Entry{index, point});
     return true;
 }
@@ -102,20 +98,20 @@ bool Quadtree::Insert(std::size_t index, const glm::vec2& point) {
     return InsertInto(*m_Root, index, point);
 }
 
-void Quadtree::QueryNode(const Node& node, const glm::vec2& center, float radius,
+void Quadtree::QueryNode(const Node& node, const glm::vec2& center, float radius, float radiusSq,
                          std::vector<std::size_t>& out) const {
     if (!node.bounds.IntersectsCircle(center, radius))
         return;
 
     for (const Entry& e : node.entries) {
         const glm::vec2 d = e.point - center;
-        if (glm::dot(d, d) <= radius * radius)
+        if (glm::dot(d, d) <= radiusSq)
             out.push_back(e.index);
     }
 
     if (!node.IsLeaf()) {
-        for (int i = 0; i < 4; ++i)
-            QueryNode(*node.children[i], center, radius, out);
+        for (const auto& child : node.children)
+            QueryNode(*child, center, radius, radiusSq, out);
     }
 }
 
@@ -123,14 +119,14 @@ void Quadtree::Query(const glm::vec2& center, float radius, std::vector<std::siz
     out.clear();
     if (!m_Root || radius < 0.0f)
         return;
-    QueryNode(*m_Root, center, radius, out);
+    QueryNode(*m_Root, center, radius, radius * radius, out);
 }
 
 void Quadtree::CollectBoundsNode(const Node& node, std::vector<QuadBounds>& out) const {
     out.push_back(node.bounds);
     if (!node.IsLeaf()) {
-        for (int i = 0; i < 4; ++i)
-            CollectBoundsNode(*node.children[i], out);
+        for (const auto& child : node.children)
+            CollectBoundsNode(*child, out);
     }
 }
 
