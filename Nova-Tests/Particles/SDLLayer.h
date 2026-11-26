@@ -42,6 +42,7 @@ private:
     int m_ParticleCount = 80;
     float m_GravityY = 980.0f;
     bool m_CollisionsEnabled = false;
+    int m_CollisionIterations = 4;
 
     bool m_UseQuadtree = false;
     bool m_ShowQuadtree = false;

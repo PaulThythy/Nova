@@ -9,7 +9,7 @@
 #include "Core/Application.h"
 #include "Core/GraphicsAPI.h"
 #include "Core/Log.h"
-//#include "VulkanLayer.h"
+#include "VulkanLayer.h"
 
 #include "imgui.h"
 
@@ -155,6 +155,7 @@ void SDLLayer::OnUpdate(float dt) {
     bool quadtreeBuilt = false;
     if (m_CollisionsEnabled) {
         ParticleCollisionSettings settings;
+        settings.iterations = std::max(1, m_CollisionIterations);
         if (m_UseQuadtree) {
             settings.quadtree = &m_Quadtree;
             settings.boundsWidth = boundsW;
@@ -198,6 +199,8 @@ void SDLLayer::OnImGuiRender() {
     ImGui::SliderInt("Particle count", &m_ParticleCount, 0, 1000);
     ImGui::SliderFloat("Gravity Y", &m_GravityY, -1000.0f, 1000.0f, "%.0f px/s²");
     ImGui::Checkbox("Particle collisions", &m_CollisionsEnabled);
+    if (m_CollisionsEnabled)
+        ImGui::SliderInt("Collision iterations", &m_CollisionIterations, 1, 16);
 
     ImGui::Separator();
     ImGui::Checkbox("Use quadtree", &m_UseQuadtree);
@@ -227,11 +230,11 @@ bool SDLLayer::OnKeyPressed(Nova::Core::Events::KeyPressedEvent& e) {
     if (e.IsRepeat())
         return false;
 
-    /*if (e.GetKeyCode() == SDLK_SPACE) {
+    if (e.GetKeyCode() == SDLK_SPACE) {
         Nova::Core::Application::Get().GetLayerStack().QueueLayerTransition<VulkanLayer>(this);
         NV_LOG_INFO("SDLLayer: transition to VulkanLayer requested");
         return true;
-    }*/
+    }
 
     return false;
 }
