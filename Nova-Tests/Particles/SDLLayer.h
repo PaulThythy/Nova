@@ -9,6 +9,7 @@
 #include "Events/Event.h"
 #include "Events/InputEvents.h"
 #include "Particle.h"
+#include "Quadtree.h"
 
 class SDLLayer : public Nova::Core::Layer {
 public:
@@ -27,12 +28,22 @@ public:
 private:
     bool OnKeyPressed(Nova::Core::Events::KeyPressedEvent& e);
     void RegenerateParticles();
+    void RebuildQuadtree(float boundsW, float boundsH);
+    void RenderQuadtree() const;
 
     SDL_Renderer* m_Renderer = nullptr;
     std::vector<Particle> m_Particles;
+    Quadtree m_Quadtree;
+    std::vector<QuadBounds> m_QuadtreeDebugBounds;
 
     int m_ParticleCount = 80;
-    float m_GravityY = 980.0f; // px/s², positive = downward
+    float m_GravityY = 980.0f;
+    bool m_CollisionsEnabled = false;
+
+    bool m_UseQuadtree = false;
+    bool m_ShowQuadtree = false;
+    int m_QuadtreeCapacity = 4;  // max particles per leaf before split
+    int m_QuadtreeMaxDepth = 8;
 };
 
 #endif // SDLLAYER_H
