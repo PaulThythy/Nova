@@ -204,6 +204,12 @@ namespace Nova::App::UI::Panels::ScenePanel {
         // applies a Vulkan Y-flip (proj[1][1] *= -1); undo it for the gizmo only.
         projection[1][1] *= -1.0f;
 
+        // Double-click is reserved for object focus; don't let the handle steal it
+        // as a one-frame transform drag.
+        const bool doubleClickFocus = ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
+        if (doubleClickFocus)
+            ImGuizmo::Enable(false);
+
         const bool changed = ImGuizmo::Manipulate(
             glm::value_ptr(view),
             glm::value_ptr(projection),
@@ -211,7 +217,10 @@ namespace Nova::App::UI::Panels::ScenePanel {
             ToImGuizmoMode(editor),
             glm::value_ptr(s_DragMatrix));
 
-        const bool isUsing = ImGuizmo::IsUsing();
+        if (doubleClickFocus)
+            ImGuizmo::Enable(true);
+
+        const bool isUsing = !doubleClickFocus && ImGuizmo::IsUsing();
         editor->SetGizmoDragging(isUsing);
 
         if (isUsing && !s_DragActive) {
@@ -465,7 +474,8 @@ namespace Nova::App::UI::Panels::ScenePanel {
                 // Left-click: select. Double-click: focus (orbit camera on object AABB).
                 // Selection is editor-only (EditorLayer must be active).
                 // Skip pick when overlay widgets (or gizmo) own the click, otherwise a miss
-                // clears the selection.
+                // clears the selection. Double-click focus still works through gizmo hover
+                // (and the post-drag pick block) so clicking near handles doesn't eat focus.
                 if (viewportHovered) {
                     const ImVec2 mouse = ImGui::GetMousePos();
                     const float w = viewportSize.x;
@@ -478,7 +488,12 @@ namespace Nova::App::UI::Panels::ScenePanel {
                         if (editor) {
                             const bool overlayBusy = ImGui::IsAnyItemHovered() || ImGui::IsAnyItemActive();
                             const bool blockPick = gizmoActive || viewCubeActive || overlayBusy || editor->ShouldBlockViewportPick();
-                            if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && !blockPick) {
+                            // Double-click focus ignores the transform gizmo: IsOver and even a
+                            // same-frame IsUsing from the second click would otherwise steal it.
+                            const bool blockFocus = viewCubeActive || overlayBusy;
+                            if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && !blockFocus) {
+                                if (editor->ShouldBlockViewportPick())
+                                    editor->ConsumeViewportPickBlock();
                                 editor->FocusAtViewportUV(u, v);
                             } else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
                                 if (blockPick) {
