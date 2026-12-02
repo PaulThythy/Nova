@@ -15,6 +15,7 @@
 #include "ECS/Components/TransformComponent.h"
 #include "Math/AABB.h"
 #include "Math/Light.h"
+#include "Renderer/RHI/RHI_Mesh.h"
 #include "Scene/SceneQuery.h"
 
 namespace Nova::App {
@@ -359,7 +360,7 @@ namespace Nova::App {
             BindSelectionOutlineTextures();
         }
 
-        m_AABBWireframeMesh = Nova::Core::Math::CreateUnitAABBWireframeMesh(glm::vec3(0.0f, 1.0f, 0.0f));
+        m_AABBWireframeMesh = Nova::Core::Renderer::RHI::RHI_Mesh::CreateUnitAABBWireframe(glm::vec3(0.0f, 1.0f, 0.0f));
     }
 
     void AppRenderer::Shutdown() {

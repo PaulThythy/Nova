@@ -557,7 +557,7 @@ bool GPUInstancingLayer::LoadMeshes() {
     }
 
     m_AABBMesh.m_Name = "AABB";
-    m_AABBMesh.m_Mesh = CreateUnitAABBWireframeMesh(glm::vec3(0.15f, 0.95f, 0.25f));
+    m_AABBMesh.m_Mesh = RHI_Mesh::CreateUnitAABBWireframe(glm::vec3(0.15f, 0.95f, 0.25f));
     m_AABBMesh.m_ID = kAABBMeshID;
     m_AABBMesh.m_LocalBounds = AABB(glm::vec3(-0.5f), glm::vec3(0.5f));
     m_AABBMesh.m_TriangleCount = 0;
