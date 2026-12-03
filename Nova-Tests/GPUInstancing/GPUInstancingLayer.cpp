@@ -429,10 +429,10 @@ bool GPUInstancingLayer::CreateRenderer() {
         return AssetManager::Get().GetAsset(handle);
     };
 
-    auto instancedVert = acquireShader("Engine://Shaders/SceneInstanced.vert.slang");
-    auto instancedFrag = acquireShader("Engine://Shaders/SceneInstanced.frag.slang");
-    auto vertexColorInstancedFrag = acquireShader("Engine://Shaders/VertexColorInstanced.frag.slang");
-    if (!instancedVert || !instancedFrag || !vertexColorInstancedFrag)
+    auto sceneVert = acquireShader("Engine://Shaders/Scene.vert.slang");
+    auto sceneFrag = acquireShader("Engine://Shaders/Scene.frag.slang");
+    auto vertexColorFrag = acquireShader("Engine://Shaders/VertexColor.frag.slang");
+    if (!sceneVert || !sceneFrag || !vertexColorFrag)
         return false;
 
     RHI_RenderGraphBuilder rg;
@@ -467,15 +467,15 @@ bool GPUInstancingLayer::CreateRenderer() {
     });
 
     m_SceneShader = rg.RegisterShader({
-        .m_Name = "SceneInstanced",
-        .m_Vertex = instancedVert,
-        .m_Fragment = instancedFrag,
+        .m_Name = "Scene",
+        .m_Vertex = sceneVert,
+        .m_Fragment = sceneFrag,
         .m_VertexLayout = RHI_VertexLayout::Mesh,
     });
     m_AABBShader = rg.RegisterShader({
-        .m_Name = "AABBInstanced",
-        .m_Vertex = instancedVert,
-        .m_Fragment = vertexColorInstancedFrag,
+        .m_Name = "AABB",
+        .m_Vertex = sceneVert,
+        .m_Fragment = vertexColorFrag,
         .m_VertexLayout = RHI_VertexLayout::Mesh,
         .m_PrimitiveTopology = RHI_PrimitiveTopology::Lines,
         .m_DepthTest = false,
@@ -484,7 +484,7 @@ bool GPUInstancingLayer::CreateRenderer() {
     });
 
     // Clear every shadow layer so `nova.shadowMaps` leaves UNDEFINED before the scene samples it.
-    // SceneInstanced.frag.slang always samples the array (castShadow==0 early-outs in the shader,
+    // Scene.frag.slang always samples the array (castShadow==0 early-outs in the shader,
     // but the descriptor still requires SHADER_READ_ONLY_OPTIMAL).
     rg.AddPass("Shadow",
         [&](RHI_PassBuilder& b) {
