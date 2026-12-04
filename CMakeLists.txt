@@ -29,27 +29,40 @@ foreach(_nova_linker EXE SHARED STATIC MODULE)
 endforeach()
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
-option(NOVA_BUILD_TESTS "Build Nova unit/integration tests" OFF)
+option(NOVA_BUILD_SAMPLES "Build the Nova-Samples demo executables" OFF)
+option(NOVA_BUILD_TESTS "Build the Nova-Tests unit tests (doctest, run with ctest)" OFF)
 
 # Compile artifacts: Build/ (or Build/<Config>/ with single-config presets)
-# Executables: Bin/<Config>/  e.g. Bin/Debug/Nova-App
+# Executables: Bin/<Config>/  e.g. Bin/Debug/Nova-Editor
 set(NOVA_BIN_DIR "${PROJECT_SOURCE_DIR}/Bin")
+
+# Shared sample assets (`Samples://`), also used by the editor's demo scene.
+set(NOVA_SAMPLES_RESOURCES_DIR "${PROJECT_SOURCE_DIR}/Nova-Samples/Resources/Samples")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/NovaCompileOptions.cmake")
 
+# Dependency rule: Nova-Core <- Nova-EditorLib <- Nova-Editor
+#                  Nova-Core <- Nova-Runtime / Nova-Samples / Nova-Tests
 add_subdirectory(Nova-Core)
-add_subdirectory(Nova-App)
-
 nova_configure_target(Nova-Core)
-nova_configure_target(Nova-App)
-nova_set_runtime_output(Nova-App)
-nova_set_app_subsystem(Nova-App)
+nova_group_vendor_targets("${CMAKE_CURRENT_SOURCE_DIR}/Nova-Core/vendors")
+
+add_subdirectory(Nova-EditorLib)
+add_subdirectory(Nova-Editor)
+add_subdirectory(Nova-Runtime)
+
+set_target_properties(Nova-Core Nova-EditorLib PROPERTIES FOLDER "Engine")
+set_target_properties(Nova-Editor Nova-Runtime PROPERTIES FOLDER "Apps")
+
+if(NOVA_BUILD_SAMPLES)
+    add_subdirectory(Nova-Samples)
+endif()
 
 if(NOVA_BUILD_TESTS)
     enable_testing()
     add_subdirectory(Nova-Tests)
 endif()
 
-# Set Nova-App as the startup project
-set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT Nova-App)
+set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT Nova-Editor)

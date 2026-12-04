@@ -11,6 +11,7 @@
       "hidden": true,
       "binaryDir": "${sourceDir}/Build",
       "cacheVariables": {
+        "NOVA_BUILD_SAMPLES": "OFF",
         "NOVA_BUILD_TESTS": "OFF"
       }
     },
@@ -159,6 +160,31 @@
     {
       "name": "ninja-dist",
       "configurePreset": "ninja-dist"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "ninja-multi-debug",
+      "configurePreset": "ninja-multi",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "ninja-multi-release",
+      "configurePreset": "ninja-multi",
+      "configuration": "Release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "vs2022-debug",
+      "configurePreset": "vs2022",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "ninja-debug",
+      "configurePreset": "ninja-debug",
+      "output": { "outputOnFailure": true }
     }
   ]
 }
