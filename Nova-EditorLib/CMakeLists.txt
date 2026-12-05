@@ -1,4 +1,5 @@
 ## NOVA-EDITORLIB ##
+# Public API: include/  |  Private headers (panels, scene factories): src/
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 file(GLOB_RECURSE HEADERS CONFIGURE_DEPENDS include/*.h src/*.h)

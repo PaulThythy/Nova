@@ -8,6 +8,8 @@ add_executable(Nova-Editor ${SOURCES} ${HEADERS})
 source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES ${SOURCES} ${HEADERS})
 
 target_link_libraries(Nova-Editor PRIVATE Nova-EditorLib)
+target_include_directories(Nova-Editor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
 
 target_compile_definitions(Nova-Editor PRIVATE
     NOVA_EDITOR_RESOURCES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/Resources/Editor\"
