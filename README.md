@@ -15,7 +15,7 @@ C++ game engine (Vulkan / SDL3).
 
 Dependencies only point downwards: `Nova-Editor → Nova-EditorLib → Nova-Core`, `Nova-Runtime → Nova-Core`, `Nova-Samples → Nova-Core`.
 
-Resources are addressed through virtual mounts (`Engine://`, `Editor://`, `Samples://`, `Sample://`) registered by each executable via `Nova::Core::VirtualFileSystem`.
+Resources are addressed through virtual mounts (`Engine://`, `Editor://`, `Samples://`, `Sample://`) registered by each executable via `Nova::Core::FileSystem`.
 
 ## Prerequisites
 

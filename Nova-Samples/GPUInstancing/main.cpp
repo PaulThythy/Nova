@@ -1,12 +1,12 @@
 #include "Core/Application.h"
-#include "Core/VirtualFileSystem.h"
+#include "Core/FileSystem.h"
 #include "Core/Window.h"
 
 #include "GPUInstancingLayer.h"
 
 int main(int /*argc*/, char** /*argv*/)
 {
-    Nova::Core::VirtualFileSystem::Mount("Samples", NOVA_SAMPLES_RESOURCES_DIR);
+    Nova::Core::FileSystem::Mount("Samples", NOVA_SAMPLES_RESOURCES_DIR);
 
     Nova::Core::Window::WindowDesc windowDesc;
     windowDesc.m_Title = "Nova GPU Instancing Test";

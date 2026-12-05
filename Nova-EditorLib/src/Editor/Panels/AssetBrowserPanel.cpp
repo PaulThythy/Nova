@@ -1,8 +1,8 @@
 #include "Editor/Panels/AssetBrowserPanel.h"
 
-#include "imgui.h"
+#include "Core/FileSystem.h"
 
-#include "Core/VirtualFileSystem.h"
+#include "imgui.h"
 
 namespace Nova::Editor {
 
@@ -15,7 +15,7 @@ namespace Nova::Editor {
             ImGui::Separator();
 
             ImGui::TextUnformatted("Mounts:");
-            for (const auto& [name, root] : Core::VirtualFileSystem::GetMounts())
+            for (const auto& [name, root] : Core::FileSystem::GetMounts())
                 ImGui::BulletText("%s:// -> %s", name.c_str(), root.generic_string().c_str());
         }
         ImGui::End();
