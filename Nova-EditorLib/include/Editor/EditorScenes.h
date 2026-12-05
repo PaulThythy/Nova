@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_EDITORSCENES_H
-#define NOVA_EDITOR_EDITORSCENES_H
-
+#ifndef EDITORSCENES_H
+#define EDITORSCENES_H
 #include <memory>
 
 #include "Scene/Scene.h"
@@ -15,4 +14,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_EDITORSCENES_H
+#endif // EDITORSCENES_H

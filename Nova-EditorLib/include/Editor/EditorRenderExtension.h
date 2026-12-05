@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_EDITORRENDEREXTENSION_H
-#define NOVA_EDITOR_EDITORRENDEREXTENSION_H
-
+#ifndef EDITORRENDEREXTENSION_H
+#define EDITORRENDEREXTENSION_H
 #include <vector>
 
 #include "Renderer/SceneRenderer/SceneRenderBatches.h"
@@ -60,4 +59,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_EDITORRENDEREXTENSION_H
+#endif // EDITORRENDEREXTENSION_H

@@ -1,6 +1,5 @@
-#ifndef NOVA_RUNTIME_GAMELAYER_H
-#define NOVA_RUNTIME_GAMELAYER_H
-
+#ifndef GAMELAYER_H
+#define GAMELAYER_H
 #include <memory>
 
 #include <entt/entt.hpp>
@@ -50,4 +49,4 @@ namespace Nova::Runtime {
 
 } // namespace Nova::Runtime
 
-#endif // NOVA_RUNTIME_GAMELAYER_H
+#endif // GAMELAYER_H

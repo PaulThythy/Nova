@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_PANELS_VIEWPORTPANEL_H
-#define NOVA_EDITOR_PANELS_VIEWPORTPANEL_H
-
+#ifndef VIEWPORTPANEL_H
+#define VIEWPORTPANEL_H
 #include <vector>
 
 #include <entt/entt.hpp>
@@ -45,4 +44,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_PANELS_VIEWPORTPANEL_H
+#endif // VIEWPORTPANEL_H

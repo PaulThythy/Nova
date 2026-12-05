@@ -1,6 +1,5 @@
-#ifndef GPU_INSTANCING_LAYER_H
-#define GPU_INSTANCING_LAYER_H
-
+#ifndef GPUINSTANCINGLAYER_H
+#define GPUINSTANCINGLAYER_H
 #include <array>
 #include <cstdint>
 #include <memory>
@@ -173,4 +172,4 @@ private:
     int m_PendingHeight = 0;
 };
 
-#endif // GPU_INSTANCING_LAYER_H
+#endif // GPUINSTANCINGLAYER_H

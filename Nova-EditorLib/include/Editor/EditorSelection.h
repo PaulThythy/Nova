@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_EDITORSELECTION_H
-#define NOVA_EDITOR_EDITORSELECTION_H
-
+#ifndef EDITORSELECTION_H
+#define EDITORSELECTION_H
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -54,4 +53,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_EDITORSELECTION_H
+#endif // EDITORSELECTION_H

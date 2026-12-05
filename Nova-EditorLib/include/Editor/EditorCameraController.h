@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_EDITORCAMERACONTROLLER_H
-#define NOVA_EDITOR_EDITORCAMERACONTROLLER_H
-
+#ifndef EDITORCAMERACONTROLLER_H
+#define EDITORCAMERACONTROLLER_H
 #include <glm/glm.hpp>
 
 #include "Events/InputEvents.h"
@@ -89,4 +88,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_EDITORCAMERACONTROLLER_H
+#endif // EDITORCAMERACONTROLLER_H

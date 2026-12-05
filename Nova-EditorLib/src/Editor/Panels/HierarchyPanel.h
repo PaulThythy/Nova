@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_PANELS_HIERARCHYPANEL_H
-#define NOVA_EDITOR_PANELS_HIERARCHYPANEL_H
-
+#ifndef HIERARCHYPANEL_H
+#define HIERARCHYPANEL_H
 #include <span>
 #include <vector>
 
@@ -38,4 +37,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_PANELS_HIERARCHYPANEL_H
+#endif // HIERARCHYPANEL_H

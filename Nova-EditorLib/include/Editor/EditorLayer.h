@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_EDITORLAYER_H
-#define NOVA_EDITOR_EDITORLAYER_H
-
+#ifndef EDITORLAYER_H
+#define EDITORLAYER_H
 #include <functional>
 #include <memory>
 #include <vector>
@@ -60,4 +59,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_EDITORLAYER_H
+#endif // EDITORLAYER_H

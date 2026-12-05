@@ -1,6 +1,5 @@
-#ifndef NOVA_TESTS_TESTHELPERS_H
-#define NOVA_TESTS_TESTHELPERS_H
-
+#ifndef TESTHELPERS_H
+#define TESTHELPERS_H
 #include <doctest/doctest.h>
 #include <glm/glm.hpp>
 
@@ -20,4 +19,4 @@ namespace Nova::Tests {
 
 } // namespace Nova::Tests
 
-#endif // NOVA_TESTS_TESTHELPERS_H
+#endif // TESTHELPERS_H

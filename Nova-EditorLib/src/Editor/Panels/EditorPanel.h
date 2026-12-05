@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_PANELS_EDITORPANEL_H
-#define NOVA_EDITOR_PANELS_EDITORPANEL_H
-
+#ifndef EDITORPANEL_H
+#define EDITORPANEL_H
 #include <string>
 
 namespace Nova::Editor {
@@ -31,4 +30,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_PANELS_EDITORPANEL_H
+#endif // EDITORPANEL_H

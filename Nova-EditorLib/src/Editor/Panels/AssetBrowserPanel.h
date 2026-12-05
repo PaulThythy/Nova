@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_PANELS_ASSETBROWSERPANEL_H
-#define NOVA_EDITOR_PANELS_ASSETBROWSERPANEL_H
-
+#ifndef ASSETBROWSERPANEL_H
+#define ASSETBROWSERPANEL_H
 #include "Editor/Panels/EditorPanel.h"
 
 namespace Nova::Editor {
@@ -16,4 +15,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_PANELS_ASSETBROWSERPANEL_H
+#endif // ASSETBROWSERPANEL_H

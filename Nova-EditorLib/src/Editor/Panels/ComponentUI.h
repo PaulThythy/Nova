@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_PANELS_COMPONENTUI_H
-#define NOVA_EDITOR_PANELS_COMPONENTUI_H
-
+#ifndef COMPONENTUI_H
+#define COMPONENTUI_H
 #include <entt/entt.hpp>
 
 namespace Nova::Editor::ComponentUI {
@@ -11,4 +10,4 @@ namespace Nova::Editor::ComponentUI {
 
 } // namespace Nova::Editor::ComponentUI
 
-#endif // NOVA_EDITOR_PANELS_COMPONENTUI_H
+#endif // COMPONENTUI_H

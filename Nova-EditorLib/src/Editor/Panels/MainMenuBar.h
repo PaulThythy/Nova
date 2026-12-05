@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_PANELS_MAINMENUBAR_H
-#define NOVA_EDITOR_PANELS_MAINMENUBAR_H
-
+#ifndef MAINMENUBAR_H
+#define MAINMENUBAR_H
 #include <memory>
 #include <span>
 
@@ -16,4 +15,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_PANELS_MAINMENUBAR_H
+#endif // MAINMENUBAR_H

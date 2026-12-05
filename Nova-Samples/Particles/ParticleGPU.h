@@ -1,6 +1,5 @@
-#ifndef PARTICLE_GPU_H
-#define PARTICLE_GPU_H
-
+#ifndef PARTICLEGPU_H
+#define PARTICLEGPU_H
 #include <cstdint>
 
 #include <glm/glm.hpp>
@@ -39,4 +38,4 @@ inline std::uint32_t PackColorRGBA8(std::uint8_t r, std::uint8_t g, std::uint8_t
          | (static_cast<std::uint32_t>(a) << 24);
 }
 
-#endif // PARTICLE_GPU_H
+#endif // PARTICLEGPU_H

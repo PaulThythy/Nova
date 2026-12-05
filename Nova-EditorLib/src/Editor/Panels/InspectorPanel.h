@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_PANELS_INSPECTORPANEL_H
-#define NOVA_EDITOR_PANELS_INSPECTORPANEL_H
-
+#ifndef INSPECTORPANEL_H
+#define INSPECTORPANEL_H
 #include "Editor/Panels/EditorPanel.h"
 
 namespace Nova::Editor {
@@ -17,4 +16,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_PANELS_INSPECTORPANEL_H
+#endif // INSPECTORPANEL_H

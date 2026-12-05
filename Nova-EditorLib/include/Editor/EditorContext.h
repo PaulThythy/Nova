@@ -1,6 +1,5 @@
-#ifndef NOVA_EDITOR_EDITORCONTEXT_H
-#define NOVA_EDITOR_EDITORCONTEXT_H
-
+#ifndef EDITORCONTEXT_H
+#define EDITORCONTEXT_H
 #include <memory>
 
 #include <entt/entt.hpp>
@@ -155,4 +154,4 @@ namespace Nova::Editor {
 
 } // namespace Nova::Editor
 
-#endif // NOVA_EDITOR_EDITORCONTEXT_H
+#endif // EDITORCONTEXT_H
