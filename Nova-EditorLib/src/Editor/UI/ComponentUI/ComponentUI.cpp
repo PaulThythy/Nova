@@ -1,4 +1,4 @@
-#include "Editor/Panels/ComponentUI.h"
+#include "Editor/UI/ComponentUI/ComponentUI.h"
 
 #include <algorithm>
 
@@ -11,7 +11,7 @@
 #include "Scene/Components/LightComponent.h"
 #include "Scene/Components/TransformComponent.h"
 
-namespace Nova::Editor::ComponentUI {
+namespace Nova::Editor::UI::ComponentUI {
 
     using Core::Math::Light;
     using Core::Math::LightType;
@@ -161,4 +161,4 @@ namespace Nova::Editor::ComponentUI {
         }
     }
 
-} // namespace Nova::Editor::ComponentUI
+} // namespace Nova::Editor::UI::ComponentUI

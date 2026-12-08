@@ -1,4 +1,4 @@
-#include "Editor/Panels/ViewportPanel.h"
+#include "Editor/UI/Panels/ViewportPanel.h"
 
 #include <algorithm>
 #include <cmath>
@@ -16,7 +16,7 @@
 #include "Math/Transform.h"
 #include "Scene/Components/TransformComponent.h"
 
-namespace Nova::Editor {
+namespace Nova::Editor::UI::Panels {
 
     using Core::Renderer::RenderDebugMode;
     using Core::Scene::Components::TransformComponent;
@@ -382,4 +382,4 @@ namespace Nova::Editor {
         }
     }
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels

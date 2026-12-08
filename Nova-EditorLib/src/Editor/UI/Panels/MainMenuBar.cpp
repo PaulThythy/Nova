@@ -1,10 +1,10 @@
-#include "Editor/Panels/MainMenuBar.h"
+#include "Editor/UI/Panels/MainMenuBar.h"
 
 #include "imgui.h"
 
 #include "Editor/EditorContext.h"
 
-namespace Nova::Editor {
+namespace Nova::Editor::UI::Panels {
 
     void MainMenuBar::OnImGuiRender(EditorContext& ctx, std::span<const std::unique_ptr<EditorPanel>> panels) {
         ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0, 0, 0, 0));
@@ -122,4 +122,4 @@ namespace Nova::Editor {
         ImGui::PopStyleColor();
     }
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels

@@ -1,10 +1,10 @@
-#include "Editor/Panels/AssetBrowserPanel.h"
+#include "Editor/UI/Panels/AssetBrowserPanel.h"
 
 #include "Core/FileSystem.h"
 
 #include "imgui.h"
 
-namespace Nova::Editor {
+namespace Nova::Editor::UI::Panels {
 
     void AssetBrowserPanel::OnImGuiRender(EditorContext& /*ctx*/) {
         if (!IsOpen())
@@ -21,4 +21,4 @@ namespace Nova::Editor {
         ImGui::End();
     }
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels

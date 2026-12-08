@@ -12,8 +12,11 @@
 namespace Nova::Editor {
 
     class EditorContext;
-    class EditorPanel;
-    class MainMenuBar;
+
+    namespace UI::Panels {
+        class EditorPanel;
+        class MainMenuBar;
+    }
 
     struct EditorLayerDesc {
         /** Builds the scene opened at startup (defaults to CreateDefaultScene). */
@@ -51,8 +54,8 @@ namespace Nova::Editor {
 
         EditorLayerDesc m_Desc;
         std::unique_ptr<EditorContext> m_Context;
-        std::unique_ptr<MainMenuBar> m_MainMenuBar;
-        std::vector<std::unique_ptr<EditorPanel>> m_Panels;
+        std::unique_ptr<UI::Panels::MainMenuBar> m_MainMenuBar;
+        std::vector<std::unique_ptr<UI::Panels::EditorPanel>> m_Panels;
         bool m_DockLayoutInitialized = false;
         bool m_RenderingReady = false;
     };

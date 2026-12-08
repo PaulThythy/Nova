@@ -1,8 +1,8 @@
 #ifndef INSPECTORPANEL_H
 #define INSPECTORPANEL_H
-#include "Editor/Panels/EditorPanel.h"
+#include "Editor/UI/Panels/EditorPanel.h"
 
-namespace Nova::Editor {
+namespace Nova::Editor::UI::Panels {
 
     /** Component editors for the primary selected entity. */
     class InspectorPanel final : public EditorPanel {
@@ -14,6 +14,6 @@ namespace Nova::Editor {
         void OnImGuiRender(EditorContext& ctx) override;
     };
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels
 
 #endif // INSPECTORPANEL_H

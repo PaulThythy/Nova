@@ -1,12 +1,12 @@
-#include "Editor/Panels/InspectorPanel.h"
+#include "Editor/UI/Panels/InspectorPanel.h"
 
 #include "imgui.h"
 
 #include "Editor/EditorContext.h"
-#include "Editor/Panels/ComponentUI.h"
+#include "Editor/UI/ComponentUI/ComponentUI.h"
 #include "Scene/Components/NameComponent.h"
 
-namespace Nova::Editor {
+namespace Nova::Editor::UI::Panels {
 
     using Core::Scene::Components::NameComponent;
 
@@ -46,4 +46,4 @@ namespace Nova::Editor {
         ImGui::End();
     }
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels

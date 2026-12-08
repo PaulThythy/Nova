@@ -5,15 +5,17 @@
 
 #include <entt/entt.hpp>
 
-#include "Editor/Panels/EditorPanel.h"
+#include "Editor/UI/Panels/EditorPanel.h"
 
 namespace Nova::Core::Scene {
     class Scene;
 }
 
 namespace Nova::Editor {
-
     class EditorSelection;
+}
+
+namespace Nova::Editor::UI::Panels {
 
     /** Scene tree with selection, double-click focus and drag & drop reparenting. */
     class HierarchyPanel final : public EditorPanel {
@@ -35,6 +37,6 @@ namespace Nova::Editor {
         bool m_DragActive = false;
     };
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels
 
 #endif // HIERARCHYPANEL_H

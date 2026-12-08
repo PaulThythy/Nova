@@ -3,8 +3,10 @@
 #include <string>
 
 namespace Nova::Editor {
-
     class EditorContext;
+}
+
+namespace Nova::Editor::UI::Panels {
 
     /** Dockable editor window. The name is the ImGui window title (and dock id). */
     class EditorPanel {
@@ -28,6 +30,6 @@ namespace Nova::Editor {
         bool m_Open = true;
     };
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels
 
 #endif // EDITORPANEL_H

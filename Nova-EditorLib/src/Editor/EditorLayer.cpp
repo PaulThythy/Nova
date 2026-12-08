@@ -10,15 +10,20 @@
 #include "Core/Window.h"
 #include "Editor/EditorContext.h"
 #include "Editor/EditorScenes.h"
-#include "Editor/Panels/AssetBrowserPanel.h"
-#include "Editor/Panels/HierarchyPanel.h"
-#include "Editor/Panels/InspectorPanel.h"
-#include "Editor/Panels/MainMenuBar.h"
-#include "Editor/Panels/ViewportPanel.h"
+#include "Editor/UI/Panels/AssetBrowserPanel.h"
+#include "Editor/UI/Panels/HierarchyPanel.h"
+#include "Editor/UI/Panels/InspectorPanel.h"
+#include "Editor/UI/Panels/MainMenuBar.h"
+#include "Editor/UI/Panels/ViewportPanel.h"
 
 namespace Nova::Editor {
 
     using namespace Core::Events;
+    using UI::Panels::AssetBrowserPanel;
+    using UI::Panels::HierarchyPanel;
+    using UI::Panels::InspectorPanel;
+    using UI::Panels::MainMenuBar;
+    using UI::Panels::ViewportPanel;
 
     EditorLayer::EditorLayer(EditorLayerDesc desc)
         : Layer("EditorLayer"), m_Desc(std::move(desc)) {}

@@ -3,9 +3,13 @@
 #include <memory>
 #include <span>
 
-#include "Editor/Panels/EditorPanel.h"
+#include "Editor/UI/Panels/EditorPanel.h"
 
 namespace Nova::Editor {
+    class EditorContext;
+}
+
+namespace Nova::Editor::UI::Panels {
 
     class MainMenuBar {
     public:
@@ -13,6 +17,6 @@ namespace Nova::Editor {
         void OnImGuiRender(EditorContext& ctx, std::span<const std::unique_ptr<EditorPanel>> panels);
     };
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels
 
 #endif // MAINMENUBAR_H

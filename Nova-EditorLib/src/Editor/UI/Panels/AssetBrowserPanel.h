@@ -1,8 +1,8 @@
 #ifndef ASSETBROWSERPANEL_H
 #define ASSETBROWSERPANEL_H
-#include "Editor/Panels/EditorPanel.h"
+#include "Editor/UI/Panels/EditorPanel.h"
 
-namespace Nova::Editor {
+namespace Nova::Editor::UI::Panels {
 
     class AssetBrowserPanel final : public EditorPanel {
     public:
@@ -13,6 +13,6 @@ namespace Nova::Editor {
         void OnImGuiRender(EditorContext& ctx) override;
     };
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels
 
 #endif // ASSETBROWSERPANEL_H

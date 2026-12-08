@@ -8,9 +8,9 @@
 
 #include "imgui.h"
 
-#include "Editor/Panels/EditorPanel.h"
+#include "Editor/UI/Panels/EditorPanel.h"
 
-namespace Nova::Editor {
+namespace Nova::Editor::UI::Panels {
 
     /** Scene view: rendered image, Play/Stop toolbar, render settings overlay, gizmos, picking. */
     class ViewportPanel final : public EditorPanel {
@@ -42,6 +42,6 @@ namespace Nova::Editor {
         glm::mat4 m_DragMatrix{ 1.0f };
     };
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels
 
 #endif // VIEWPORTPANEL_H

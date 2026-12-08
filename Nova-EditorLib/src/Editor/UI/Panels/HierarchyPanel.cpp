@@ -1,4 +1,4 @@
-#include "Editor/Panels/HierarchyPanel.h"
+#include "Editor/UI/Panels/HierarchyPanel.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -9,7 +9,7 @@
 #include "Scene/Components/NameComponent.h"
 #include "Scene/Scene.h"
 
-namespace Nova::Editor {
+namespace Nova::Editor::UI::Panels {
 
     using Core::Scene::Components::NameComponent;
 
@@ -164,4 +164,4 @@ namespace Nova::Editor {
         ImGui::End();
     }
 
-} // namespace Nova::Editor
+} // namespace Nova::Editor::UI::Panels
