@@ -52,7 +52,7 @@ constexpr std::array<PrimitiveSpawn, 6> kPrimitives{{
 AssimpLayer::AssimpLayer() : Layer("AssimpLayer") {}
 
 void AssimpLayer::OnAttach() {
-    NV_LOG_INFO("AssimpLayer attached");
+    NOVA_LOG_INFO("AssimpLayer attached");
 
     auto& app = Nova::Core::Application::Get();
     auto& window = app.GetWindow();
@@ -65,7 +65,7 @@ void AssimpLayer::OnAttach() {
 
     if (window.GetGraphicsAPI() != api) {
         if (!window.SetGraphicsAPI(api)) {
-            NV_LOG_ERROR("AssimpLayer: failed to set GraphicsAPI::Vulkan");
+            NOVA_LOG_ERROR("AssimpLayer: failed to set GraphicsAPI::Vulkan");
             return;
         }
     }
@@ -98,16 +98,16 @@ void AssimpLayer::SetupRenderer(uint32_t width, uint32_t height) {
 
     m_Renderer = RHI::IRenderer::Create(Nova::Core::GraphicsAPI::Vulkan, swapDesc);
     if (!m_Renderer) {
-        NV_LOG_ERROR("AssimpLayer: failed to create RHI renderer");
+        NOVA_LOG_ERROR("AssimpLayer: failed to create RHI renderer");
         return;
     }
 
     auto acquireShader = [](const std::filesystem::path& uri) {
         auto handle = AssetManager::Get().Acquire<ShaderAsset>(uri);
         if (!AssetManager::Get().Load(handle)) {
-            NV_LOG_WARN(("Failed to compile shader: " + uri.generic_string()).c_str());
+            NOVA_LOG_WARN(("Failed to compile shader: " + uri.generic_string()).c_str());
             if (auto asset = AssetManager::Get().GetAsset(handle); asset && !asset->GetLastLog().empty())
-                NV_LOG_WARN(asset->GetLastLog().c_str());
+                NOVA_LOG_WARN(asset->GetLastLog().c_str());
         }
         return AssetManager::Get().GetAsset(handle);
     };
@@ -147,7 +147,7 @@ void AssimpLayer::SetupRenderer(uint32_t width, uint32_t height) {
 
     m_Renderer->SetRenderGraph(rg.Build(Nova::Core::GraphicsAPI::Vulkan));
 
-    NV_LOG_INFO("AssimpLayer: renderer ready (SimpleLit)");
+    NOVA_LOG_INFO("AssimpLayer: renderer ready (SimpleLit)");
 }
 
 void AssimpLayer::SetupScene() {
@@ -199,11 +199,11 @@ void AssimpLayer::SetupScene() {
             registry.emplace<MeshRendererComponent>(entry.m_Entity, mat);
             registry.emplace<MeshComponent>(entry.m_Entity, entry.m_Asset);
 
-            NV_LOG_INFO((std::string("AssimpLayer: ") + spawn.m_Name +
+            NOVA_LOG_INFO((std::string("AssimpLayer: ") + spawn.m_Name +
                          " AssetID=" + std::to_string(entry.m_Asset.GetUUID()) +
                          " (expected " + std::to_string(spawn.m_ExpectedAssetID) + ")").c_str());
         } else {
-            NV_LOG_ERROR((std::string("AssimpLayer: failed to load primitive ") + spawn.m_Name).c_str());
+            NOVA_LOG_ERROR((std::string("AssimpLayer: failed to load primitive ") + spawn.m_Name).c_str());
         }
 
         m_Primitives.push_back(std::move(entry));
@@ -230,7 +230,7 @@ void AssimpLayer::SetupScene() {
         registry.emplace<MeshRendererComponent>(m_Suzanne.m_Entity, mat);
         registry.emplace<MeshComponent>(m_Suzanne.m_Entity, m_Suzanne.m_Asset);
     } else {
-        NV_LOG_ERROR(("AssimpLayer: failed to load '" + std::string(kSuzannePath) + "'").c_str());
+        NOVA_LOG_ERROR(("AssimpLayer: failed to load '" + std::string(kSuzannePath) + "'").c_str());
     }
 
     m_Dragon = {};
@@ -251,12 +251,12 @@ void AssimpLayer::SetupScene() {
         registry.emplace<MeshRendererComponent>(m_Dragon.m_Entity, mat);
         registry.emplace<MeshComponent>(m_Dragon.m_Entity, m_Dragon.m_Asset);
     } else {
-        NV_LOG_ERROR(("AssimpLayer: failed to load '" + std::string(kDragonPath) + "'").c_str());
+        NOVA_LOG_ERROR(("AssimpLayer: failed to load '" + std::string(kDragonPath) + "'").c_str());
     }
 }
 
 void AssimpLayer::OnDetach() {
-    NV_LOG_INFO("AssimpLayer detached");
+    NOVA_LOG_INFO("AssimpLayer detached");
 
     m_Primitives.clear();
     m_Suzanne = {};

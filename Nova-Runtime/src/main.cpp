@@ -6,7 +6,7 @@
 #include "GameLayer.h"
 
 Nova::Core::Application* Nova::Core::CreateApplication(ApplicationCommandLineArgs /*args*/) {
-    NV_LOG_INFO("Starting Nova Runtime");
+    NOVA_LOG_INFO("Starting Nova Runtime");
 
     Window::WindowDesc windowDesc;
     windowDesc.m_Title = "Nova Runtime";

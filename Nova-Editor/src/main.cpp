@@ -7,7 +7,7 @@
 #include "Editor/EditorLayer.h"
 
 Nova::Core::Application* Nova::Core::CreateApplication(ApplicationCommandLineArgs /*args*/) {
-    NV_LOG_INFO("Starting Nova Editor");
+    NOVA_LOG_INFO("Starting Nova Editor");
 
     FileSystem::Mount("Editor", NOVA_EDITOR_RESOURCES_DIR);
     FileSystem::Mount("Samples", NOVA_SAMPLES_RESOURCES_DIR);

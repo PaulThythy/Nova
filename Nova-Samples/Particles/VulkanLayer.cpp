@@ -52,16 +52,16 @@ bool VulkanLayer::CreateRendererAndGraph(uint32_t width, uint32_t height) {
 
     m_Renderer = RHI::IRenderer::Create(Nova::Core::GraphicsAPI::Vulkan, swapDesc);
     if (!m_Renderer) {
-        NV_LOG_ERROR("VulkanLayer: failed to create RHI renderer");
+        NOVA_LOG_ERROR("VulkanLayer: failed to create RHI renderer");
         return false;
     }
 
     auto acquireShader = [](const std::filesystem::path& uri) {
         auto handle = AssetManager::Get().Acquire<ShaderAsset>(uri);
         if (!AssetManager::Get().Load(handle)) {
-            NV_LOG_WARN(("Failed to compile shader: " + uri.generic_string()).c_str());
+            NOVA_LOG_WARN(("Failed to compile shader: " + uri.generic_string()).c_str());
             if (auto asset = AssetManager::Get().GetAsset(handle); asset && !asset->GetLastLog().empty())
-                NV_LOG_WARN(asset->GetLastLog().c_str());
+                NOVA_LOG_WARN(asset->GetLastLog().c_str());
         }
         return AssetManager::Get().GetAsset(handle);
     };
@@ -165,7 +165,7 @@ bool VulkanLayer::CreateRendererAndGraph(uint32_t width, uint32_t height) {
 }
 
 void VulkanLayer::OnAttach() {
-    NV_LOG_INFO("VulkanLayer attached");
+    NOVA_LOG_INFO("VulkanLayer attached");
 
     auto& app = Nova::Core::Application::Get();
     auto& window = app.GetWindow();
@@ -178,7 +178,7 @@ void VulkanLayer::OnAttach() {
 
     if (window.GetGraphicsAPI() != api) {
         if (!window.SetGraphicsAPI(api)) {
-            NV_LOG_ERROR("VulkanLayer: failed to set GraphicsAPI::Vulkan");
+            NOVA_LOG_ERROR("VulkanLayer: failed to set GraphicsAPI::Vulkan");
             return;
         }
     }
@@ -196,7 +196,7 @@ void VulkanLayer::OnAttach() {
     m_BoundsHeight = static_cast<float>(height);
 
     if (!CreateRendererAndGraph(static_cast<uint32_t>(width), static_cast<uint32_t>(height))) {
-        NV_LOG_ERROR("VulkanLayer: renderer/graph setup failed");
+        NOVA_LOG_ERROR("VulkanLayer: renderer/graph setup failed");
         return;
     }
 
@@ -204,11 +204,11 @@ void VulkanLayer::OnAttach() {
     EnsureParticleBuffers();
     m_ParticlesDirty = true;
     m_DescriptorsDirty = true;
-    NV_LOG_INFO("VulkanLayer: Vulkan renderer + particle graph ready");
+    NOVA_LOG_INFO("VulkanLayer: Vulkan renderer + particle graph ready");
 }
 
 void VulkanLayer::OnDetach() {
-    NV_LOG_INFO("VulkanLayer detached");
+    NOVA_LOG_INFO("VulkanLayer detached");
 
     if (m_Renderer) {
         Nova::Core::Application::Get().GetImGuiLayer().DestroyImGuiBackend(
@@ -405,7 +405,7 @@ bool VulkanLayer::OnKeyPressed(Nova::Core::Events::KeyPressedEvent& e) {
 
     if (e.GetKeyCode() == SDLK_SPACE) {
         Nova::Core::Application::Get().GetLayerStack().QueueLayerTransition<SDLLayer>(this);
-        NV_LOG_INFO("VulkanLayer: transition to SDLLayer requested");
+        NOVA_LOG_INFO("VulkanLayer: transition to SDLLayer requested");
         return true;
     }
 

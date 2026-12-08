@@ -13,7 +13,7 @@
 RHILayer::RHILayer() : Layer("RHILayer") {}
 
 void RHILayer::OnAttach() {
-    NV_LOG_INFO("RHILayer attached");
+    NOVA_LOG_INFO("RHILayer attached");
 
     auto& app = Nova::Core::Application::Get();
     auto& window = app.GetWindow();
@@ -28,7 +28,7 @@ void RHILayer::OnAttach() {
 
     if (window.GetGraphicsAPI() != api) {
         if (!window.SetGraphicsAPI(api)) {
-            NV_LOG_ERROR("RHILayer: failed to set GraphicsAPI::Vulkan");
+            NOVA_LOG_ERROR("RHILayer: failed to set GraphicsAPI::Vulkan");
             return;
         }
     }
@@ -46,7 +46,7 @@ void RHILayer::OnAttach() {
 
     m_Renderer = RHI::IRenderer::Create(api, swapDesc);
     if (!m_Renderer) {
-        NV_LOG_ERROR("RHILayer: failed to create RHI renderer");
+        NOVA_LOG_ERROR("RHILayer: failed to create RHI renderer");
         return;
     }
 
@@ -76,11 +76,11 @@ void RHILayer::OnAttach() {
         [](RHI::IPassContext& /*ctx*/) {});
 
     m_Renderer->SetRenderGraph(rg.Build(api));
-    NV_LOG_INFO("RHILayer: RHI renderer + present graph ready");
+    NOVA_LOG_INFO("RHILayer: RHI renderer + present graph ready");
 }
 
 void RHILayer::OnDetach() {
-    NV_LOG_INFO("RHILayer detached");
+    NOVA_LOG_INFO("RHILayer detached");
 
     if (m_Renderer) {
         Nova::Core::Application::Get().GetImGuiLayer().DestroyImGuiBackend(Nova::Core::GraphicsAPI::Vulkan);
@@ -130,7 +130,7 @@ bool RHILayer::OnKeyPressed(Nova::Core::Events::KeyPressedEvent& e) {
 
     if (e.GetKeyCode() == SDLK_SPACE) {
         Nova::Core::Application::Get().GetLayerStack().QueueLayerTransition<EmptyLayer>(this);
-        NV_LOG_INFO("RHILayer: transition to EmptyLayer requested");
+        NOVA_LOG_INFO("RHILayer: transition to EmptyLayer requested");
         return true;
     }
 

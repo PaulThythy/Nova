@@ -56,7 +56,7 @@ namespace Nova::Runtime {
         swapDesc.m_PreferredPresentMode = Core::Renderer::RHI::RHI_PresentMode::Default;
         m_Renderer = Core::Renderer::RHI::IRenderer::Create(window.GetGraphicsAPI(), swapDesc);
         if (!m_Renderer || !m_SceneRenderer.Initialize(*m_Renderer, { .m_Width = m_Size.x, .m_Height = m_Size.y })) {
-            NV_LOG_ERROR("[Runtime] Rendering initialization failed.");
+            NOVA_LOG_ERROR("[Runtime] Rendering initialization failed.");
             m_Renderer.reset();
             return;
         }

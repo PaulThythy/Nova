@@ -10,8 +10,8 @@
 
 EmptyLayer::EmptyLayer() : Layer("EmptyLayer") {}
 
-void EmptyLayer::OnAttach() { NV_LOG_INFO("EmptyLayer attached"); }
-void EmptyLayer::OnDetach() { NV_LOG_INFO("EmptyLayer detached"); }
+void EmptyLayer::OnAttach() { NOVA_LOG_INFO("EmptyLayer attached"); }
+void EmptyLayer::OnDetach() { NOVA_LOG_INFO("EmptyLayer detached"); }
 void EmptyLayer::OnUpdate(float /*dt*/) {}
 void EmptyLayer::OnBegin() {}
 void EmptyLayer::OnRender() {}
@@ -36,7 +36,7 @@ bool EmptyLayer::OnKeyPressed(Nova::Core::Events::KeyPressedEvent& e) {
 
     if (e.GetKeyCode() == SDLK_SPACE) {
         Nova::Core::Application::Get().GetLayerStack().QueueLayerTransition<SDLLayer>(this);
-        NV_LOG_INFO("EmptyLayer: transition to SDLLayer requested");
+        NOVA_LOG_INFO("EmptyLayer: transition to SDLLayer requested");
         return true;
     }
 

@@ -16,7 +16,7 @@
 SDLLayer::SDLLayer() : Layer("SDLLayer") {}
 
 void SDLLayer::OnAttach() {
-    NV_LOG_INFO("SDLLayer attached");
+    NOVA_LOG_INFO("SDLLayer attached");
 
     auto& app = Nova::Core::Application::Get();
     auto& window = app.GetWindow();
@@ -25,7 +25,7 @@ void SDLLayer::OnAttach() {
 
     if (window.GetGraphicsAPI() != graphicsAPI) {
         if (!window.SetGraphicsAPI(graphicsAPI)) {
-            NV_LOG_ERROR("SDLLayer: failed to set GraphicsAPI::SDLRenderer");
+            NOVA_LOG_ERROR("SDLLayer: failed to set GraphicsAPI::SDLRenderer");
             return;
         }
     }
@@ -34,17 +34,17 @@ void SDLLayer::OnAttach() {
 
     m_Renderer = window.GetSDLRenderer();
     if (!m_Renderer) {
-        NV_LOG_ERROR("SDLLayer: SDL_Renderer* is null after SetGraphicsAPI");
+        NOVA_LOG_ERROR("SDLLayer: SDL_Renderer* is null after SetGraphicsAPI");
         return;
     }
-    NV_LOG_INFO("SDLLayer: SDL_Renderer ready");
+    NOVA_LOG_INFO("SDLLayer: SDL_Renderer ready");
 
     SyncParticleCount();
-    NV_LOG_INFO("SDLLayer: particles spawned");
+    NOVA_LOG_INFO("SDLLayer: particles spawned");
 }
 
 void SDLLayer::OnDetach() {
-    NV_LOG_INFO("SDLLayer detached");
+    NOVA_LOG_INFO("SDLLayer detached");
 
     Nova::Core::Application::Get().GetImGuiLayer().DestroyImGuiBackend(
         Nova::Core::GraphicsAPI::SDLRenderer);
@@ -232,7 +232,7 @@ bool SDLLayer::OnKeyPressed(Nova::Core::Events::KeyPressedEvent& e) {
 
     if (e.GetKeyCode() == SDLK_SPACE) {
         Nova::Core::Application::Get().GetLayerStack().QueueLayerTransition<VulkanLayer>(this);
-        NV_LOG_INFO("SDLLayer: transition to VulkanLayer requested");
+        NOVA_LOG_INFO("SDLLayer: transition to VulkanLayer requested");
         return true;
     }
 

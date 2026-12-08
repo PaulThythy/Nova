@@ -52,7 +52,7 @@ namespace Nova::Editor {
             window.GetGraphicsAPI(), window.GetSDLWindow(),
             static_cast<uint32_t>(width), static_cast<uint32_t>(height));
         if (!m_RenderingReady)
-            NV_LOG_ERROR("[Editor] Rendering initialization failed.");
+            NOVA_LOG_ERROR("[Editor] Rendering initialization failed.");
 
         m_Context->SetScene(m_Desc.m_SceneFactory ? m_Desc.m_SceneFactory() : CreateDefaultScene());
     }

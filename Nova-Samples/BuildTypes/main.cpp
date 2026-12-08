@@ -37,36 +37,36 @@
 
 void LogBuildTypeBanner()
 {
-    NV_LOG_TRACE("TRACE visible: verbose diagnostics (Debug only)");
-    NV_LOG_DEBUG("DEBUG visible: developer diagnostics (Debug only)");
-    NV_LOG_INFO("INFO visible: general info (Debug + RelWithDebInfo)");
-    NV_LOG_WARN("WARN visible: warnings (Debug + RelWithDebInfo + Release)");
+    NOVA_LOG_TRACE("TRACE visible: verbose diagnostics (Debug only)");
+    NOVA_LOG_DEBUG("DEBUG visible: developer diagnostics (Debug only)");
+    NOVA_LOG_INFO("INFO visible: general info (Debug + RelWithDebInfo)");
+    NOVA_LOG_WARN("WARN visible: warnings (Debug + RelWithDebInfo + Release)");
     // ERROR: all configs except Dist (Dist strips every level)
-    NV_LOG_ERROR("ERROR visible: enabled except Dist");
+    NOVA_LOG_ERROR("ERROR visible: enabled except Dist");
 
     // WARN so identity remains visible in Release; MinSizeRel uses ERROR;
-    // Dist is silent by design (all NV_LOG_* are no-ops).
+    // Dist is silent by design (all NOVA_LOG_* are no-ops).
     const std::string identity = std::string("Build=") + NOVA_BUILD_TYPE_NAME + " Platform=" + NOVA_PLATFORM_NAME;
 #if defined(NOVA_MINSIZEREL)
-    NV_LOG_ERROR(identity);
+    NOVA_LOG_ERROR(identity);
 #else
-    NV_LOG_WARN(identity);
+    NOVA_LOG_WARN(identity);
 #endif
 }
 
 void LogPlatformSpecific()
 {
 #if defined(NOVA_WINDOWS)
-    NV_LOG_INFO("Platform gate: this INFO log is compiled only on Windows (NOVA_WINDOWS)");
-    NV_LOG_WARN("Platform gate: Windows-only WARN");
+    NOVA_LOG_INFO("Platform gate: this INFO log is compiled only on Windows (NOVA_WINDOWS)");
+    NOVA_LOG_WARN("Platform gate: Windows-only WARN");
 #elif defined(NOVA_LINUX)
-    NV_LOG_INFO("Platform gate: this INFO log is compiled only on Linux (NOVA_LINUX)");
-    NV_LOG_WARN("Platform gate: Linux-only WARN");
+    NOVA_LOG_INFO("Platform gate: this INFO log is compiled only on Linux (NOVA_LINUX)");
+    NOVA_LOG_WARN("Platform gate: Linux-only WARN");
 #elif defined(NOVA_MACOS)
-    NV_LOG_INFO("Platform gate: this INFO log is compiled only on macOS (NOVA_MACOS)");
-    NV_LOG_WARN("Platform gate: macOS-only WARN");
+    NOVA_LOG_INFO("Platform gate: this INFO log is compiled only on macOS (NOVA_MACOS)");
+    NOVA_LOG_WARN("Platform gate: macOS-only WARN");
 #else
-    NV_LOG_WARN("Platform gate: unknown platform (NOVA_UNKNOWN_PLATFORM)");
+    NOVA_LOG_WARN("Platform gate: unknown platform (NOVA_UNKNOWN_PLATFORM)");
 #endif
 }
 
@@ -81,7 +81,7 @@ static int RunBuildTypesTest(int /*argc*/, char** /*argv*/)
     constexpr int kHeight = 720;
     constexpr int kMaxIterations = 1000;
 
-    NV_LOG_DEBUG("Starting heavy Mandelbrot workload...");
+    NOVA_LOG_DEBUG("Starting heavy Mandelbrot workload...");
 
     const auto start = std::chrono::steady_clock::now();
     const double checksum = HeavyMandelbrot(kWidth, kHeight, kMaxIterations);
@@ -96,9 +96,9 @@ static int RunBuildTypesTest(int /*argc*/, char** /*argv*/)
         std::to_string(elapsedMs) + " ms (checksum=" + std::to_string(checksum) + ")";
 
 #if defined(NOVA_MINSIZEREL)
-    NV_LOG_ERROR(timing);
+    NOVA_LOG_ERROR(timing);
 #else
-    NV_LOG_WARN(timing);
+    NOVA_LOG_WARN(timing);
 #endif
 
     // Keep checksum alive for optimizers across toolchains.

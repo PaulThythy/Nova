@@ -92,14 +92,14 @@ glm::mat4 MakeObjectModel(const glm::vec3& position, const glm::vec3& axis, floa
 GPUInstancingLayer::GPUInstancingLayer() : Layer("GPUInstancingLayer") {}
 
 void GPUInstancingLayer::OnAttach() {
-    NV_LOG_INFO("GPUInstancingLayer attached");
+    NOVA_LOG_INFO("GPUInstancingLayer attached");
 
     if (!CreateRenderer()) {
-        NV_LOG_ERROR("GPUInstancingLayer: renderer setup failed");
+        NOVA_LOG_ERROR("GPUInstancingLayer: renderer setup failed");
         return;
     }
     if (!LoadMeshes()) {
-        NV_LOG_ERROR("GPUInstancingLayer: failed to load meshes");
+        NOVA_LOG_ERROR("GPUInstancingLayer: failed to load meshes");
         return;
     }
 
@@ -109,7 +109,7 @@ void GPUInstancingLayer::OnAttach() {
 }
 
 void GPUInstancingLayer::OnDetach() {
-    NV_LOG_INFO("GPUInstancingLayer detached");
+    NOVA_LOG_INFO("GPUInstancingLayer detached");
 
     if (m_Renderer) {
         Application::Get().GetImGuiLayer().DestroyImGuiBackend(GraphicsAPI::Vulkan);
@@ -398,7 +398,7 @@ bool GPUInstancingLayer::CreateRenderer() {
 
     if (window.GetGraphicsAPI() != api) {
         if (!window.SetGraphicsAPI(api)) {
-            NV_LOG_ERROR("GPUInstancingLayer: failed to set GraphicsAPI::Vulkan");
+            NOVA_LOG_ERROR("GPUInstancingLayer: failed to set GraphicsAPI::Vulkan");
             return false;
         }
     }
@@ -413,7 +413,7 @@ bool GPUInstancingLayer::CreateRenderer() {
 
     m_Renderer = IRenderer::Create(api, swapDesc);
     if (!m_Renderer) {
-        NV_LOG_ERROR("GPUInstancingLayer: failed to create RHI renderer");
+        NOVA_LOG_ERROR("GPUInstancingLayer: failed to create RHI renderer");
         return false;
     }
 
@@ -427,7 +427,7 @@ bool GPUInstancingLayer::CreateRenderer() {
     auto acquireShader = [](const std::filesystem::path& uri) {
         auto handle = AssetManager::Get().Acquire<ShaderAsset>(uri);
         if (!AssetManager::Get().Load(handle))
-            NV_LOG_WARN(("Failed to compile shader: " + uri.generic_string()).c_str());
+            NOVA_LOG_WARN(("Failed to compile shader: " + uri.generic_string()).c_str());
         return AssetManager::Get().GetAsset(handle);
     };
 
@@ -540,12 +540,12 @@ bool GPUInstancingLayer::LoadMeshes() {
     for (size_t i = 0; i < m_MeshSlots.size(); ++i) {
         auto handle = AssetManager::Get().Acquire<MeshAsset>(kSlots[i].m_Path, MeshAssetDesc{ .m_AABBTreeDepth = 1 });
         if (!AssetManager::Get().Load(handle)) {
-            NV_LOG_ERROR(("GPUInstancingLayer: failed to load " + std::string(kSlots[i].m_Path)).c_str());
+            NOVA_LOG_ERROR(("GPUInstancingLayer: failed to load " + std::string(kSlots[i].m_Path)).c_str());
             return false;
         }
         auto asset = AssetManager::Get().GetAsset(handle);
         if (!asset || !asset->GetCPUMesh()) {
-            NV_LOG_ERROR(("GPUInstancingLayer: failed to load " + std::string(kSlots[i].m_Path)).c_str());
+            NOVA_LOG_ERROR(("GPUInstancingLayer: failed to load " + std::string(kSlots[i].m_Path)).c_str());
             return false;
         }
         m_MeshSlots[i].m_Name = kSlots[i].m_Name;
@@ -554,7 +554,7 @@ bool GPUInstancingLayer::LoadMeshes() {
         m_MeshSlots[i].m_LocalBounds = ComputeMeshBounds(*m_MeshSlots[i].m_Mesh);
         m_MeshSlots[i].m_Enabled = kSlots[i].m_EnabledByDefault;
         m_MeshSlots[i].m_TriangleCount = m_MeshSlots[i].m_Mesh->GetIndexCount() / 3u;
-        NV_LOG_INFO(std::format("GPUInstancingLayer: {} AssetID = {} ({} tris)",
+        NOVA_LOG_INFO(std::format("GPUInstancingLayer: {} AssetID = {} ({} tris)",
             kSlots[i].m_Name, m_MeshSlots[i].m_ID, m_MeshSlots[i].m_TriangleCount));
     }
 
@@ -865,7 +865,7 @@ bool GPUInstancingLayer::GrowEngineBuffer(RHI_GpuBufferHandle handle, uint32_t e
     if (capacity == 0 || elementCount <= capacity)
         return false;
     if (!EnsureGpuBufferCapacity(*m_Renderer, handle, elementCount)) {
-        NV_LOG_WARN("GPUInstancingLayer: failed to grow an engine GPU buffer");
+        NOVA_LOG_WARN("GPUInstancingLayer: failed to grow an engine GPU buffer");
         return false;
     }
     return true;

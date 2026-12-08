@@ -24,9 +24,9 @@ namespace Nova::Editor {
         std::shared_ptr<ShaderAsset> LoadShader(const std::filesystem::path& uri) {
             auto shader = AssetManager::Get().AcquireAndLoad<ShaderAsset>(uri);
             if (shader && !shader->IsLoaded()) {
-                NV_LOG_WARN(("Failed to compile shader asset: " + uri.generic_string()).c_str());
+                NOVA_LOG_WARN(("Failed to compile shader asset: " + uri.generic_string()).c_str());
                 if (!shader->GetLastLog().empty())
-                    NV_LOG_WARN(shader->GetLastLog().c_str());
+                    NOVA_LOG_WARN(shader->GetLastLog().c_str());
             }
             return shader;
         }

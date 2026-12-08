@@ -13,7 +13,7 @@
 VulkanLayer::VulkanLayer() : Layer("VulkanLayer") {}
 
 void VulkanLayer::OnAttach() {
-    NV_LOG_INFO("VulkanLayer attached");
+    NOVA_LOG_INFO("VulkanLayer attached");
 
     auto& app = Nova::Core::Application::Get();
     auto& window = app.GetWindow();
@@ -28,7 +28,7 @@ void VulkanLayer::OnAttach() {
 
     if (window.GetGraphicsAPI() != api) {
         if (!window.SetGraphicsAPI(api)) {
-            NV_LOG_ERROR("VulkanLayer: failed to set GraphicsAPI::Vulkan");
+            NOVA_LOG_ERROR("VulkanLayer: failed to set GraphicsAPI::Vulkan");
             return;
         }
     }
@@ -48,7 +48,7 @@ void VulkanLayer::OnAttach() {
 
     m_Renderer = std::make_unique<VK::VK_Renderer>();
     if (!m_Renderer->Create(swapDesc)) {
-        NV_LOG_ERROR("VulkanLayer: failed to create Vulkan renderer");
+        NOVA_LOG_ERROR("VulkanLayer: failed to create Vulkan renderer");
         m_Renderer.reset();
         return;
     }
@@ -79,11 +79,11 @@ void VulkanLayer::OnAttach() {
         [](RHI::IPassContext& /*ctx*/) {});
 
     m_Renderer->SetRenderGraph(rg.Build(api));
-    NV_LOG_INFO("VulkanLayer: Vulkan renderer + present graph ready");
+    NOVA_LOG_INFO("VulkanLayer: Vulkan renderer + present graph ready");
 }
 
 void VulkanLayer::OnDetach() {
-    NV_LOG_INFO("VulkanLayer detached");
+    NOVA_LOG_INFO("VulkanLayer detached");
 
     if (m_Renderer) {
         Nova::Core::Application::Get().GetImGuiLayer().DestroyImGuiBackend(Nova::Core::GraphicsAPI::Vulkan);
@@ -133,7 +133,7 @@ bool VulkanLayer::OnKeyPressed(Nova::Core::Events::KeyPressedEvent& e) {
 
     if (e.GetKeyCode() == SDLK_SPACE) {
         Nova::Core::Application::Get().GetLayerStack().QueueLayerTransition<RHILayer>(this);
-        NV_LOG_INFO("VulkanLayer: transition to RHILayer requested");
+        NOVA_LOG_INFO("VulkanLayer: transition to RHILayer requested");
         return true;
     }
 

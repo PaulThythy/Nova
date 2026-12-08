@@ -50,7 +50,7 @@ namespace Nova::Editor {
         m_SceneState = SceneState::Play;
         m_CameraController.CancelInput();
         m_RenderExtension.SetEnabled(false);
-        NV_LOG_DEBUG("[Editor] Play");
+        NOVA_LOG_DEBUG("[Editor] Play");
     }
 
     void EditorContext::RequestStop() {
@@ -58,7 +58,7 @@ namespace Nova::Editor {
             return;
         m_SceneState = SceneState::Edit;
         m_RenderExtension.SetEnabled(true);
-        NV_LOG_DEBUG("[Editor] Stop");
+        NOVA_LOG_DEBUG("[Editor] Stop");
     }
 
     // -------------------------------------------------------------------------
@@ -193,7 +193,7 @@ namespace Nova::Editor {
         swapDesc.m_PreferredPresentMode = Core::Renderer::RHI::RHI_PresentMode::Default;
         m_Renderer = Core::Renderer::RHI::IRenderer::Create(api, swapDesc);
         if (!m_Renderer) {
-            NV_LOG_ERROR("[Editor] Failed to create the renderer.");
+            NOVA_LOG_ERROR("[Editor] Failed to create the renderer.");
             return false;
         }
 
@@ -226,7 +226,7 @@ namespace Nova::Editor {
             auto handle = AssetManager::Get().Acquire<TextureAsset>(uri);
             auto asset = AssetManager::Get().Load(handle) ? AssetManager::Get().GetAsset(handle) : nullptr;
             if (!asset || !m_Renderer->GetOrUploadTexture(asset->GetCPUTexture())) {
-                NV_LOG_WARN(("Failed to load editor icon: " + uri.generic_string()).c_str());
+                NOVA_LOG_WARN(("Failed to load editor icon: " + uri.generic_string()).c_str());
                 return {};
             }
             return handle;
