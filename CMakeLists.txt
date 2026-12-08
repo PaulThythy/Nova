@@ -32,7 +32,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 
 option(NOVA_BUILD_SAMPLES "Build the Nova-Samples demo executables" OFF)
-option(NOVA_BUILD_TESTS "Build the Nova-Tests unit tests (doctest, run with ctest)" OFF)
+option(NOVA_BUILD_TESTS "Build Nova-Tests (EditorLib/engine integration tests; also pulls in doctest)" OFF)
 
 # Compile artifacts: Build/ (or Build/<Config>/ with single-config presets)
 # Executables: Bin/<Config>/  e.g. Bin/Debug/Nova-Editor

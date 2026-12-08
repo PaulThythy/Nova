@@ -11,7 +11,8 @@ C++ game engine (Vulkan / SDL3).
 | **Nova-Editor** | executable | Thin `main.cpp` + `Resources/Editor` (mounted as `Editor://`). |
 | **Nova-Runtime** | executable | Thin `main.cpp` + `GameLayer`: renders a scene without any editor code. |
 | **Nova-Samples** | executables (opt-in) | Standalone demos (`Nova-Samples-<Name>`), see [Nova-Samples/README.md](Nova-Samples/README.md). |
-| **Nova-Tests** | executable (opt-in) | doctest unit tests, run with `ctest`. |
+| **Nova-Tests** | executable (opt-in) | Engine/EditorLib integration tests (doctest), run with `ctest`. |
+| **Nova-Core-Tests** | executable (opt-in) | Nova-Core unit tests under `Nova-Core/tests/` (`-DNOVA_CORE_BUILD_TESTS=ON`). |
 
 Dependencies only point downwards: `Nova-Editor → Nova-EditorLib → Nova-Core`, `Nova-Runtime → Nova-Core`, `Nova-Samples → Nova-Core`.
 
@@ -148,13 +149,21 @@ See [Nova-Samples/README.md](Nova-Samples/README.md) for more targets and detail
 
 ### Unit tests
 
+doctest lives in `Nova-Core/vendors/doctest` (submodule). Core unit tests and engine tests are separate opt-in targets:
+
 ```bash
+# Core unit tests (Math, FileSystem, Scene, RenderGraph, …)
+cmake --preset ninja-multi -DNOVA_CORE_BUILD_TESTS=ON
+cmake --build --preset ninja-multi-debug --target Nova-Core-Tests
+
+# Engine / EditorLib integration tests
 cmake --preset ninja-multi -DNOVA_BUILD_TESTS=ON
 cmake --build --preset ninja-multi-debug --target Nova-Tests
+
 ctest --preset ninja-multi-debug
 ```
 
-doctest is fetched at configure time (`FetchContent`). `./Bin/Debug/Nova-Tests` also runs the suite directly and accepts doctest options (e.g. `-ts=Scene`).
+Both flags can be enabled together. `./Bin/Debug/Nova-Core-Tests` and `./Bin/Debug/Nova-Tests` also run the suites directly and accept doctest options (e.g. `-ts=Scene`).
 
 ### Tracy profiler
 
