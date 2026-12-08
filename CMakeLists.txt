@@ -45,8 +45,9 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/NovaCompileOptions.cmake")
 
 # Dependency rule: Nova-Core <- Nova-EditorLib <- Nova-Editor
 #                  Nova-Core <- Nova-Runtime / Nova-Samples / Nova-Tests
+# Nova-Core applies its own platform/build definitions (autonomous submodule).
 add_subdirectory(Nova-Core)
-nova_configure_target(Nova-Core)
+nova_apply_optimization_options(Nova-Core)
 nova_group_vendor_targets("${CMAKE_CURRENT_SOURCE_DIR}/Nova-Core/vendors")
 
 add_subdirectory(Nova-EditorLib)
