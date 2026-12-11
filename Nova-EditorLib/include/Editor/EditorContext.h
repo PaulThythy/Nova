@@ -12,7 +12,7 @@
 #include "Editor/EditorSelection.h"
 #include "Math/Camera.h"
 #include "Renderer/RHI/RHI_Renderer.h"
-#include "Renderer/SceneRenderer/SceneRenderer.h"
+#include "Scene/SceneRenderer/SceneRenderer.h"
 #include "Scene/Scene.h"
 
 namespace Nova::Editor {

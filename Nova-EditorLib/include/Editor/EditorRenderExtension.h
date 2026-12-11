@@ -2,8 +2,8 @@
 #define EDITORRENDEREXTENSION_H
 #include <vector>
 
-#include "Renderer/SceneRenderer/SceneRenderBatches.h"
-#include "Renderer/SceneRenderer/SceneRenderExtension.h"
+#include "Scene/SceneRenderer/SceneRenderBatches.h"
+#include "Scene/SceneRenderer/SceneRenderExtension.h"
 
 namespace Nova::Editor {
 

@@ -22,7 +22,7 @@
  * mesh (GPU instancing) or with one draw call per object. Both modes read the same per-instance
  * data from `nova.instances`, so the difference measured is the draw call overhead.
  *
- * Scene-level batching lives in Renderer::BuildRenderBatches (Renderer/SceneRenderer/SceneRenderBatches.h); this test builds instance lists
+ * Scene-level batching lives in Renderer::BuildRenderBatches (Scene/SceneRenderer/SceneRenderBatches.h); this test builds instance lists
  * locally so it can stress the GPU path without wiring a full ECS Scene.
  */
 class GPUInstancingLayer : public Nova::Core::Layer {
