@@ -5,17 +5,22 @@
 
 #include "imgui.h"
 
+#include "Asset/Assets/MeshAsset.h"
 #include "Editor/EditorContext.h"
+#include "Math/Light.h"
 #include "Scene/Components/NameComponent.h"
 #include "Scene/Scene.h"
 
 namespace Nova::Editor::UI::Panels {
 
+    using Core::Asset::Assets::MeshPrimitive;
+    using Core::Math::LightType;
     using Core::Scene::Components::NameComponent;
 
     namespace {
 
         constexpr const char* kHierarchyPayload = "HIERARCHY_ENTITIES";
+        constexpr const char* kWindowContextPopup = "HierarchyWindowContext";
 
         const char* GetEntityLabel(const Core::Scene::Scene& scene, entt::entity entity) {
             if (const auto* name = scene.GetRegistry().try_get<NameComponent>(entity))
@@ -66,6 +71,77 @@ namespace Nova::Editor::UI::Panels {
         }
     }
 
+    void HierarchyPanel::DrawCreateMenu(EditorContext& ctx, entt::entity parent) {
+        const bool canCreate = !ctx.IsPlaying();
+        ImGui::BeginDisabled(!canCreate);
+
+        if (ImGui::BeginMenu("Create")) {
+            if (ImGui::BeginMenu("Object")) {
+                if (ImGui::MenuItem("Plane"))
+                    ctx.CreatePrimitiveEntity(MeshPrimitive::Plane, parent);
+                if (ImGui::MenuItem("Cube"))
+                    ctx.CreatePrimitiveEntity(MeshPrimitive::Cube, parent);
+                if (ImGui::MenuItem("Sphere"))
+                    ctx.CreatePrimitiveEntity(MeshPrimitive::Sphere, parent);
+                if (ImGui::MenuItem("Cylinder"))
+                    ctx.CreatePrimitiveEntity(MeshPrimitive::Cylinder, parent);
+                if (ImGui::MenuItem("Capsule"))
+                    ctx.CreatePrimitiveEntity(MeshPrimitive::Capsule, parent);
+                if (ImGui::MenuItem("Torus"))
+                    ctx.CreatePrimitiveEntity(MeshPrimitive::Torus, parent);
+                ImGui::EndMenu();
+            }
+
+            if (ImGui::BeginMenu("Light")) {
+                if (ImGui::MenuItem("Directional"))
+                    ctx.CreateLightEntity(LightType::Directional, parent);
+                if (ImGui::MenuItem("Point"))
+                    ctx.CreateLightEntity(LightType::Point, parent);
+                if (ImGui::MenuItem("Spot"))
+                    ctx.CreateLightEntity(LightType::Spot, parent);
+                ImGui::EndMenu();
+            }
+
+            ImGui::EndMenu();
+        }
+
+        ImGui::EndDisabled();
+        if (!canCreate)
+            ImGui::SetItemTooltip("Stop Play to edit the scene");
+    }
+
+    void HierarchyPanel::DrawEntityContextMenu(EditorContext& ctx, entt::entity entity) {
+        DrawCreateMenu(ctx, entity);
+
+        auto& scene = ctx.GetScene();
+        if (entity == scene.GetRootEntity())
+            return;
+
+        EditorSelection& selection = ctx.GetSelection();
+        std::vector<entt::entity> toDelete;
+        if (selection.IsSelected(entity) && selection.GetEntities().size() > 1) {
+            for (entt::entity selected : selection.GetEntities()) {
+                if (IsDraggable(scene, selected))
+                    toDelete.push_back(selected);
+            }
+        } else if (IsDraggable(scene, entity)) {
+            toDelete.push_back(entity);
+        }
+
+        if (toDelete.empty())
+            return;
+
+        ImGui::Separator();
+        const bool canDelete = !ctx.IsPlaying();
+        ImGui::BeginDisabled(!canDelete);
+        const char* label = toDelete.size() > 1 ? "Delete Entities" : "Delete";
+        if (ImGui::MenuItem(label))
+            ctx.DeleteEntities(toDelete);
+        ImGui::EndDisabled();
+        if (!canDelete)
+            ImGui::SetItemTooltip("Stop Play to edit the scene");
+    }
+
     void HierarchyPanel::DrawEntityNode(EditorContext& ctx, entt::entity entity) {
         auto& scene = ctx.GetScene();
         if (entity == scene.GetMainCamera())
@@ -90,6 +166,13 @@ namespace Nova::Editor::UI::Panels {
 
         const void* nodeId = reinterpret_cast<void*>(static_cast<uintptr_t>(entt::to_integral(entity)));
         const bool opened = ImGui::TreeNodeEx(nodeId, flags, "%s", GetEntityLabel(scene, entity));
+
+        // No shared popup id: the same str_id on every node makes BeginPopupContextItem
+        // return true for all of them, stacking duplicate MenuItems (ImGui conflicting ID).
+        if (ImGui::BeginPopupContextItem()) {
+            DrawEntityContextMenu(ctx, entity);
+            ImGui::EndPopup();
+        }
 
         if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
             ctx.FocusEntity(entity);
@@ -150,6 +233,12 @@ namespace Nova::Editor::UI::Panels {
             const entt::entity root = ctx.GetScene().GetRootEntity();
             if (root != entt::null)
                 DrawEntityNode(ctx, root);
+
+            if (ImGui::BeginPopupContextWindow(kWindowContextPopup,
+                    ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems)) {
+                DrawCreateMenu(ctx, root);
+                ImGui::EndPopup();
+            }
 
             if (ImGui::IsWindowHovered()
                 && ImGui::IsMouseClicked(ImGuiMouseButton_Left)

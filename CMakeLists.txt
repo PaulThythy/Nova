@@ -54,6 +54,9 @@ add_subdirectory(Nova-EditorLib)
 add_subdirectory(Nova-Editor)
 add_subdirectory(Nova-Runtime)
 
+# The editor ships games by copying the runtime built next to it (Build > Build Project).
+add_dependencies(Nova-Editor Nova-Runtime)
+
 set_target_properties(Nova-Core Nova-EditorLib PROPERTIES FOLDER "Engine")
 set_target_properties(Nova-Editor Nova-Runtime PROPERTIES FOLDER "Apps")
 

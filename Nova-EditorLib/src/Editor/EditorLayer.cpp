@@ -54,7 +54,8 @@ namespace Nova::Editor {
         if (!m_RenderingReady)
             NOVA_LOG_ERROR("[Editor] Rendering initialization failed.");
 
-        m_Context->SetScene(m_Desc.m_SceneFactory ? m_Desc.m_SceneFactory() : CreateDefaultScene());
+        if (m_Desc.m_ProjectFile.empty() || !m_Context->OpenProject(m_Desc.m_ProjectFile))
+            m_Context->SetScene(m_Desc.m_SceneFactory ? m_Desc.m_SceneFactory() : CreateDefaultScene());
     }
 
     void EditorLayer::OnDetach() {
@@ -104,6 +105,16 @@ namespace Nova::Editor {
         DrawDockSpace();
         for (const auto& panel : m_Panels)
             panel->OnImGuiRender(*m_Context);
+        m_Context->GetFileDialogs().OnImGuiRender();
+        UpdateWindowTitle();
+    }
+
+    void EditorLayer::UpdateWindowTitle() {
+        std::string title = m_Context->GetWindowTitle();
+        if (title == m_WindowTitle)
+            return;
+        m_WindowTitle = std::move(title);
+        SDL_SetWindowTitle(Core::Application::Get().GetWindow().GetSDLWindow(), m_WindowTitle.c_str());
     }
 
     void EditorLayer::DrawDockSpace() {
@@ -171,7 +182,22 @@ namespace Nova::Editor {
     }
 
     bool EditorLayer::OnKeyPressed(KeyPressedEvent& e) {
-        if (e.IsRepeat() || m_Context->IsPlaying())
+        if (e.IsRepeat() || ImGui::GetIO().WantTextInput)
+            return false;
+
+        const SDL_Keymod mods = SDL_GetModState();
+        if (mods & SDL_KMOD_CTRL) {
+            const bool shift = (mods & SDL_KMOD_SHIFT) != 0;
+            switch (e.GetKeyCode()) {
+            case SDLK_N: shift ? m_Context->PromptNewProject() : m_Context->NewScene(); return true;
+            case SDLK_O: shift ? m_Context->PromptOpenProject() : m_Context->PromptOpenScene(); return true;
+            case SDLK_S: shift ? m_Context->PromptSaveSceneAs() : m_Context->SaveScene(); return true;
+            case SDLK_B: m_Context->BuildProject(shift); return true;
+            default: break;
+            }
+        }
+
+        if (m_Context->IsPlaying())
             return false;
 
         if (e.GetKeyCode() == SDLK_ESCAPE) {

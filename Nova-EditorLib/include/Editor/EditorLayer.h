@@ -1,7 +1,9 @@
 #ifndef EDITORLAYER_H
 #define EDITORLAYER_H
+#include <filesystem>
 #include <functional>
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "Core/Layer.h"
@@ -19,8 +21,10 @@ namespace Nova::Editor {
     }
 
     struct EditorLayerDesc {
-        /** Builds the scene opened at startup (defaults to CreateDefaultScene). */
+        /** Builds the scene opened at startup (defaults to CreateDefaultScene). Ignored with m_ProjectFile. */
         std::function<std::unique_ptr<Core::Scene::Scene>()> m_SceneFactory;
+        /** `.nproj` opened at startup (its start scene is opened). */
+        std::filesystem::path m_ProjectFile;
     };
 
     /**
@@ -51,11 +55,13 @@ namespace Nova::Editor {
         bool OnMouseScrolled(Core::Events::MouseScrolledEvent& e);
 
         void DrawDockSpace();
+        void UpdateWindowTitle();
 
         EditorLayerDesc m_Desc;
         std::unique_ptr<EditorContext> m_Context;
         std::unique_ptr<UI::Panels::MainMenuBar> m_MainMenuBar;
         std::vector<std::unique_ptr<UI::Panels::EditorPanel>> m_Panels;
+        std::string m_WindowTitle;
         bool m_DockLayoutInitialized = false;
         bool m_RenderingReady = false;
     };

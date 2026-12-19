@@ -1,16 +1,22 @@
 #ifndef EDITORCONTEXT_H
 #define EDITORCONTEXT_H
+#include <filesystem>
 #include <memory>
+#include <span>
+#include <string>
 
 #include <entt/entt.hpp>
 #include <glm/glm.hpp>
 
 #include "Asset/AssetHandle.h"
+#include "Asset/Assets/MeshAsset.h"
 #include "Asset/Assets/TextureAsset.h"
 #include "Editor/EditorCameraController.h"
 #include "Editor/EditorRenderExtension.h"
 #include "Editor/EditorSelection.h"
+#include "Editor/FileDialogs.h"
 #include "Math/Camera.h"
+#include "Math/Light.h"
 #include "Renderer/RHI/RHI_Renderer.h"
 #include "Scene/SceneRenderer/SceneRenderer.h"
 #include "Scene/Scene.h"
@@ -71,13 +77,63 @@ namespace Nova::Editor {
         // --- Scene ---------------------------------------------------------
         Core::Scene::Scene& GetScene() { return *m_Scene; }
         const Core::Scene::Scene& GetScene() const { return *m_Scene; }
-        /** Replace the edited scene (clears the selection). */
-        void SetScene(std::unique_ptr<Core::Scene::Scene> scene);
+        /** Replace the edited scene (clears the selection). `path` is where it is saved (may be empty). */
+        void SetScene(std::unique_ptr<Core::Scene::Scene> scene, std::filesystem::path path = {});
+        /** File of the edited scene: `Project://...` inside the project, empty when never saved. */
+        const std::filesystem::path& GetScenePath() const { return m_ScenePath; }
 
+        void NewScene();
+        bool OpenScene(const std::filesystem::path& path);
+        /** Saves to GetScenePath(), or asks for a file when the scene was never saved. */
+        void SaveScene();
+        bool SaveSceneAs(const std::filesystem::path& path);
+        /** Adds an entity rendering the mesh at `path` (virtual path or file). */
+        entt::entity AddMeshEntity(const std::filesystem::path& path);
+        /**
+         * Adds an engine primitive under `parent` (root when null / invalid).
+         * No-op while playing.
+         */
+        entt::entity CreatePrimitiveEntity(Core::Asset::Assets::MeshPrimitive primitive,
+            entt::entity parent = entt::null);
+        /** Adds a light under `parent` (root when null / invalid). No-op while playing. */
+        entt::entity CreateLightEntity(Core::Math::LightType type, entt::entity parent = entt::null);
+        /**
+         * Destroys the given entities (and their children). Skips the root and main camera.
+         * When both a parent and a child are listed, only the parent is destroyed. No-op while playing.
+         */
+        void DeleteEntities(std::span<const entt::entity> entities);
+
+        /** Play snapshots the scene; Stop restores it, so play-mode changes never leak into the saved scene. */
         SceneState GetSceneState() const { return m_SceneState; }
         bool IsPlaying() const { return m_SceneState == SceneState::Play; }
         void RequestPlay();
         void RequestStop();
+
+        // --- Project -------------------------------------------------------
+        bool HasProject() const;
+        /** Creates a project named after `directory` in it, with a starter scene as start scene. */
+        bool NewProject(const std::filesystem::path& directory);
+        bool OpenProject(const std::filesystem::path& projectFile);
+        /** Copies a file into `directory` (inside the project assets); returns its virtual path. */
+        std::filesystem::path ImportAsset(const std::filesystem::path& source, const std::filesystem::path& directory);
+
+        /** Exports the active project as a standalone game (asset pack + runtime); optionally runs it. */
+        void BuildProject(bool run);
+
+        // --- Dialogs (asynchronous: act once the user picked a path) --------
+        FileDialogs& GetFileDialogs() { return m_FileDialogs; }
+        void PromptNewProject();
+        void PromptOpenProject();
+        void PromptOpenScene();
+        void PromptSaveSceneAs();
+        void PromptImportAsset(const std::filesystem::path& directory);
+
+        /** Modal message shown by the main menu bar (errors, build reports). */
+        void ShowMessage(std::string title, std::string text);
+        bool ConsumeMessage(std::string& outTitle, std::string& outText);
+
+        /** Window title reflecting the project and scene. */
+        std::string GetWindowTitle() const;
 
         // --- Selection / focus ---------------------------------------------
         EditorSelection& GetSelection() { return m_Selection; }
@@ -130,8 +186,18 @@ namespace Nova::Editor {
         void LoadIcons();
         void UpdateCameraAspectRatios();
 
+        std::filesystem::path DefaultDialogLocation(const char* assetSubdirectory = nullptr) const;
+
         std::unique_ptr<Core::Scene::Scene> m_Scene;
+        std::filesystem::path m_ScenePath;
         SceneState m_SceneState = SceneState::Edit;
+        std::string m_PlaySnapshot;
+
+        SDL_Window* m_Window = nullptr;
+        FileDialogs m_FileDialogs;
+        bool m_HasMessage = false;
+        std::string m_MessageTitle;
+        std::string m_MessageText;
 
         EditorSelection m_Selection;
         Core::Math::Camera m_EditorCamera;

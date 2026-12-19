@@ -28,6 +28,10 @@ namespace Nova::Editor::UI::Panels {
 
     private:
         void DrawEntityNode(EditorContext& ctx, entt::entity entity);
+        /** Create > Object / Light; new entities are parented under `parent`. */
+        void DrawCreateMenu(EditorContext& ctx, entt::entity parent);
+        /** Context menu on a hierarchy row: create under `entity`, and delete selection when applicable. */
+        void DrawEntityContextMenu(EditorContext& ctx, entt::entity entity);
 
         static bool IsDraggable(const Core::Scene::Scene& scene, entt::entity entity);
         static std::vector<entt::entity> CollectDragEntities(const Core::Scene::Scene& scene, entt::entity entity, const EditorSelection& selection);

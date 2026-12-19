@@ -3,6 +3,7 @@
 #include "imgui.h"
 
 #include "Editor/EditorContext.h"
+#include "Project/Project.h"
 
 namespace Nova::Editor::UI::Panels {
 
@@ -10,23 +11,33 @@ namespace Nova::Editor::UI::Panels {
         ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0, 0, 0, 0));
 
         if (ImGui::BeginMainMenuBar()) {
+            const bool hasProject = ctx.HasProject();
+
             if (ImGui::BeginMenu("File")) {
-                ImGui::MenuItem("New Project", "Ctrl+Shift+N");
-                ImGui::MenuItem("Open Project", "Ctrl+Shift+O");
+                if (ImGui::MenuItem("New Project...", "Ctrl+Shift+N"))
+                    ctx.PromptNewProject();
+                if (ImGui::MenuItem("Open Project...", "Ctrl+Shift+O"))
+                    ctx.PromptOpenProject();
 
                 ImGui::Separator();
 
-                ImGui::MenuItem("New Scene", "Ctrl+N");
-                ImGui::MenuItem("Open Scene", "Ctrl+O");
-                ImGui::MenuItem("Save Scene", "Ctrl+S");
-                ImGui::MenuItem("Save Scene As", "Ctrl+Shift+S");
+                if (ImGui::MenuItem("New Scene", "Ctrl+N"))
+                    ctx.NewScene();
+                if (ImGui::MenuItem("Open Scene...", "Ctrl+O"))
+                    ctx.PromptOpenScene();
+                if (ImGui::MenuItem("Save Scene", "Ctrl+S"))
+                    ctx.SaveScene();
+                if (ImGui::MenuItem("Save Scene As...", "Ctrl+Shift+S"))
+                    ctx.PromptSaveSceneAs();
 
                 ImGui::Separator();
 
-                ImGui::MenuItem("Import Asset");
+                if (ImGui::MenuItem("Import Asset...", nullptr, false, hasProject))
+                    ctx.PromptImportAsset(Core::Project::Project::GetActive()->GetAssetDirectory());
                 if (ImGui::BeginMenu("Export")) {
                     ImGui::MenuItem("Selected as GLTF");
-                    ImGui::MenuItem("Package");
+                    if (ImGui::MenuItem("Package", nullptr, false, hasProject))
+                        ctx.BuildProject(false);
                     ImGui::EndMenu();
                 }
 
@@ -97,9 +108,13 @@ namespace Nova::Editor::UI::Panels {
             }
 
             if (ImGui::BeginMenu("Build")) {
-                ImGui::MenuItem("Build Project");
-                ImGui::MenuItem("Build and Run");
-                ImGui::MenuItem("Build Settings");
+                if (ImGui::MenuItem("Build Project", "Ctrl+B", false, hasProject))
+                    ctx.BuildProject(false);
+                if (ImGui::MenuItem("Build and Run", "Ctrl+Shift+B", false, hasProject))
+                    ctx.BuildProject(true);
+                if (!hasProject)
+                    ImGui::TextDisabled("Create or open a project to build a game.");
+                ImGui::MenuItem("Build Settings", nullptr, false, false);
                 ImGui::EndMenu();
             }
 
@@ -120,6 +135,27 @@ namespace Nova::Editor::UI::Panels {
         }
 
         ImGui::PopStyleColor();
+
+        DrawMessagePopup(ctx);
+    }
+
+    void MainMenuBar::DrawMessagePopup(EditorContext& ctx) {
+        constexpr const char* kPopupId = "##EditorMessage";
+        if (ctx.ConsumeMessage(m_MessageTitle, m_MessageText))
+            ImGui::OpenPopup(kPopupId);
+
+        ImGui::SetNextWindowSize(ImVec2(520.0f, 0.0f), ImGuiCond_Appearing);
+        if (ImGui::BeginPopupModal(kPopupId, nullptr, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoTitleBar)) {
+            ImGui::TextUnformatted(m_MessageTitle.c_str());
+            ImGui::Separator();
+            ImGui::PushTextWrapPos(0.0f);
+            ImGui::TextUnformatted(m_MessageText.c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::Spacing();
+            if (ImGui::Button("OK", ImVec2(120.0f, 0.0f)) || ImGui::IsKeyPressed(ImGuiKey_Enter))
+                ImGui::CloseCurrentPopup();
+            ImGui::EndPopup();
+        }
     }
 
 } // namespace Nova::Editor::UI::Panels

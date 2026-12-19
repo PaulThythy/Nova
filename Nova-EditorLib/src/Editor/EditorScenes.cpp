@@ -82,6 +82,17 @@ namespace Nova::Editor {
 
     } // namespace
 
+    std::unique_ptr<Scene> CreateStarterScene(const std::string& name) {
+        auto scene = std::make_unique<Scene>(name);
+        AddMainCamera(*scene, glm::vec3(6.0f, 4.0f, 6.0f));
+        AddMesh(*scene, "Ground", LoadMesh("Engine://Primitives/Plane"),
+            glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(10.0f), glm::vec3(0.8f));
+        AddMesh(*scene, "Cube", LoadMesh("Engine://Primitives/Cube"),
+            glm::vec3(0.0f, 0.5f, 0.0f), glm::vec3(0.0f), glm::vec3(1.0f), glm::vec3(0.2f, 0.6f, 1.0f));
+        AddDirectionalLight(*scene, glm::vec3(0.0f, 8.0f, 0.0f));
+        return scene;
+    }
+
     std::unique_ptr<Scene> CreateDefaultScene() {
         auto scene = std::make_unique<Scene>("Scene_test");
         AddMainCamera(*scene, glm::vec3(5.0f, 5.0f, 5.0f));
