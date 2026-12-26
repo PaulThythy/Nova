@@ -61,7 +61,7 @@ Log visibility by build type:
 
 ## Build & run
 
-Executables go to `Bin/<Config>/` (e.g. `Bin/Debug/`, `Bin/Release/`, `Bin/Dist/`).
+Executables go to `Bin/<Platform>-<Arch>/<Config>/` (e.g. `Bin/Windows-x86_64/Debug/`, `Bin/Linux-x86_64/Dist/`).
 
 Prefer a **multi-config** generator so configs share one `Build/` tree — switching config does not recompile everything.
 
@@ -70,19 +70,19 @@ Prefer a **multi-config** generator so configs share one `Build/` tree — switc
 ```bash
 cmake --preset ninja-multi
 cmake --build --preset ninja-multi-debug --target Nova-Editor
-./Bin/Debug/Nova-Editor
+./Bin/Windows-x86_64/Debug/Nova-Editor
 
 cmake --build --preset ninja-multi-release --target Nova-Editor
-./Bin/Release/Nova-Editor
+./Bin/Windows-x86_64/Release/Nova-Editor
 
 cmake --build --preset ninja-multi-relwithdebinfo --target Nova-Editor
-./Bin/RelWithDebInfo/Nova-Editor
+./Bin/Windows-x86_64/RelWithDebInfo/Nova-Editor
 
 cmake --build --preset ninja-multi-minsizerel --target Nova-Editor
-./Bin/MinSizeRel/Nova-Editor
+./Bin/Windows-x86_64/MinSizeRel/Nova-Editor
 
 cmake --build --preset ninja-multi-dist --target Nova-Editor
-./Bin/Dist/Nova-Editor
+./Bin/Windows-x86_64/Dist/Nova-Editor
 ```
 
 ### Visual Studio 2022
@@ -92,19 +92,19 @@ Use this if Ninja is not available (Windows):
 ```bash
 cmake --preset vs2022
 cmake --build --preset vs2022-debug --target Nova-Editor
-Bin\Debug\Nova-Editor.exe
+Bin\Windows-x86_64\Debug\Nova-Editor.exe
 
 cmake --build --preset vs2022-release --target Nova-Editor
-Bin\Release\Nova-Editor.exe
+Bin\Windows-x86_64\Release\Nova-Editor.exe
 
 cmake --build --preset vs2022-relwithdebinfo --target Nova-Editor
-Bin\RelWithDebInfo\Nova-Editor.exe
+Bin\Windows-x86_64\RelWithDebInfo\Nova-Editor.exe
 
 cmake --build --preset vs2022-minsizerel --target Nova-Editor
-Bin\MinSizeRel\Nova-Editor.exe
+Bin\Windows-x86_64\MinSizeRel\Nova-Editor.exe
 
 cmake --build --preset vs2022-dist --target Nova-Editor
-Bin\Dist\Nova-Editor.exe
+Bin\Windows-x86_64\Dist\Nova-Editor.exe
 ```
 
 You can also open the generated solution under `Build/` in the Visual Studio IDE and select the configuration there.
@@ -116,23 +116,23 @@ If you use single-config Ninja, each build type needs its own directory — othe
 ```bash
 cmake --preset ninja-debug
 cmake --build --preset ninja-debug --target Nova-Editor
-./Bin/Debug/Nova-Editor
+./Bin/Windows-x86_64/Debug/Nova-Editor
 
 cmake --preset ninja-release
 cmake --build --preset ninja-release --target Nova-Editor
-./Bin/Release/Nova-Editor
+./Bin/Windows-x86_64/Release/Nova-Editor
 
 cmake --preset ninja-relwithdebinfo
 cmake --build --preset ninja-relwithdebinfo --target Nova-Editor
-./Bin/RelWithDebInfo/Nova-Editor
+./Bin/Windows-x86_64/RelWithDebInfo/Nova-Editor
 
 cmake --preset ninja-minsizerel
 cmake --build --preset ninja-minsizerel --target Nova-Editor
-./Bin/MinSizeRel/Nova-Editor
+./Bin/Windows-x86_64/MinSizeRel/Nova-Editor
 
 cmake --preset ninja-dist
 cmake --build --preset ninja-dist --target Nova-Editor
-./Bin/Dist/Nova-Editor
+./Bin/Windows-x86_64/Dist/Nova-Editor
 ```
 
 The runtime builds the same way with `--target Nova-Runtime`.
@@ -142,7 +142,7 @@ The runtime builds the same way with `--target Nova-Runtime`.
 ```bash
 cmake --preset ninja-multi -DNOVA_BUILD_SAMPLES=ON
 cmake --build --preset ninja-multi-debug --target Nova-Samples-GraphicLayers
-./Bin/Debug/Nova-Samples-GraphicLayers
+./Bin/Windows-x86_64/Debug/Nova-Samples-GraphicLayers
 ```
 
 See [Nova-Samples/README.md](Nova-Samples/README.md) for more targets and details.
@@ -163,7 +163,7 @@ cmake --build --preset ninja-multi-debug --target Nova-Tests
 ctest --preset ninja-multi-debug
 ```
 
-Both flags can be enabled together. `./Bin/Debug/Nova-Core-Tests` and `./Bin/Debug/Nova-Tests` also run the suites directly and accept doctest options (e.g. `-ts=Scene`).
+Both flags can be enabled together. `./Bin/Windows-x86_64/Debug/Nova-Core-Tests` and `./Bin/Windows-x86_64/Debug/Nova-Tests` also run the suites directly and accept doctest options (e.g. `-ts=Scene`).
 
 ### Tracy profiler
 

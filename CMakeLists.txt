@@ -34,14 +34,14 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 option(NOVA_BUILD_SAMPLES "Build the Nova-Samples demo executables" OFF)
 option(NOVA_BUILD_TESTS "Build Nova-Tests (EditorLib/engine integration tests; also pulls in doctest)" OFF)
 
-# Compile artifacts: Build/ (or Build/<Config>/ with single-config presets)
-# Executables: Bin/<Config>/  e.g. Bin/Debug/Nova-Editor
-set(NOVA_BIN_DIR "${PROJECT_SOURCE_DIR}/Bin")
-
 # Shared sample assets (`Samples://`), also used by the editor's demo scene.
 set(NOVA_SAMPLES_RESOURCES_DIR "${PROJECT_SOURCE_DIR}/Nova-Samples/Resources/Samples")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/NovaCompileOptions.cmake")
+
+# Compile artifacts: Build/ (or Build/<Config>/ with single-config presets)
+# Executables: Bin/<Platform>-<Arch>/<Config>/  e.g. Bin/Windows-x86_64/Debug/Nova-Editor
+set(NOVA_BIN_DIR "${PROJECT_SOURCE_DIR}/Bin/${NOVA_TARGET_ID}")
 
 # Dependency rule: Nova-Core <- Nova-EditorLib <- Nova-Editor
 #                  Nova-Core <- Nova-Runtime / Nova-Samples / Nova-Tests
@@ -54,7 +54,7 @@ add_subdirectory(Nova-EditorLib)
 add_subdirectory(Nova-Editor)
 add_subdirectory(Nova-Runtime)
 
-# The editor ships games by copying the runtime built next to it (Build > Build Project).
+# The editor can ship any Nova configuration; keep a matching runtime next to it as a fallback.
 add_dependencies(Nova-Editor Nova-Runtime)
 
 set_target_properties(Nova-Core Nova-EditorLib PROPERTIES FOLDER "Engine")

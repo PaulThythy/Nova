@@ -22,4 +22,10 @@ target_link_libraries(Nova-EditorLib
         imguizmo
 )
 
+file(TO_CMAKE_PATH "${CMAKE_SOURCE_DIR}" NOVA_ENGINE_ROOT_PATH)
+target_compile_definitions(Nova-EditorLib
+    PRIVATE
+        NOVA_ENGINE_ROOT="${NOVA_ENGINE_ROOT_PATH}"
+)
+
 nova_configure_target(Nova-EditorLib)

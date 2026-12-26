@@ -17,7 +17,7 @@ function(nova_apply_optimization_options target)
     nova_core_apply_optimization_options(${target})
 endfunction()
 
-# Executables land in Bin/<Config>/ (Debug, Release, Dist, ...).
+# Executables land in Bin/<Platform>-<Arch>/<Config>/ (e.g. Bin/Windows-x86_64/Debug).
 # Works for both multi-config (VS, Ninja Multi-Config) and single-config generators.
 function(nova_set_runtime_output target)
     nova_core_set_runtime_output(${target})

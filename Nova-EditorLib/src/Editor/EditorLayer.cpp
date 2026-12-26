@@ -192,7 +192,7 @@ namespace Nova::Editor {
             case SDLK_N: shift ? m_Context->PromptNewProject() : m_Context->NewScene(); return true;
             case SDLK_O: shift ? m_Context->PromptOpenProject() : m_Context->PromptOpenScene(); return true;
             case SDLK_S: shift ? m_Context->PromptSaveSceneAs() : m_Context->SaveScene(); return true;
-            case SDLK_B: m_Context->BuildProject(shift); return true;
+            case SDLK_B: m_Context->PromptBuildProject(); return true;
             default: break;
             }
         }

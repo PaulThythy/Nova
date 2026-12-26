@@ -17,7 +17,7 @@ Samples are opt-in: configure with `-DNOVA_BUILD_SAMPLES=ON`.
 
 ## Build & run
 
-Executables go to `Bin/<Config>/` (e.g. `Bin/Debug/`, `Bin/Release/`).
+Executables go to `Bin/<Platform>-<Arch>/<Config>/` (e.g. `Bin/Windows-x86_64/Debug/`, `Bin/Linux-x86_64/Release/`).
 
 Prefer a **multi-config** generator so Debug and Release object files coexist in `Build/` — switching config does not recompile everything.
 
@@ -26,10 +26,10 @@ Prefer a **multi-config** generator so Debug and Release object files coexist in
 ```bash
 cmake --preset ninja-multi -DNOVA_BUILD_SAMPLES=ON
 cmake --build --preset ninja-multi-debug --target Nova-Samples-GraphicLayers
-./Bin/Debug/Nova-Samples-GraphicLayers
+./Bin/Windows-x86_64/Debug/Nova-Samples-GraphicLayers
 
 cmake --build --preset ninja-multi-release --target Nova-Samples-GraphicLayers
-./Bin/Release/Nova-Samples-GraphicLayers
+./Bin/Windows-x86_64/Release/Nova-Samples-GraphicLayers
 ```
 
 Visual Studio equivalent: `cmake --preset vs2022` then build with `--config Debug` / `--config Release`.
@@ -41,11 +41,11 @@ If you use single-config Ninja, each build type needs its own directory — othe
 ```bash
 cmake --preset ninja-debug -DNOVA_BUILD_SAMPLES=ON
 cmake --build --preset ninja-debug --target Nova-Samples-BuildTypes
-./Bin/Debug/Nova-Samples-BuildTypes
+./Bin/Windows-x86_64/Debug/Nova-Samples-BuildTypes
 
 cmake --preset ninja-release -DNOVA_BUILD_SAMPLES=ON
 cmake --build --preset ninja-release --target Nova-Samples-BuildTypes
-./Bin/Release/Nova-Samples-BuildTypes
+./Bin/Windows-x86_64/Release/Nova-Samples-BuildTypes
 ```
 
 ### BuildTypes — compare configs / log stripping
@@ -53,10 +53,10 @@ cmake --build --preset ninja-release --target Nova-Samples-BuildTypes
 ```bash
 cmake --preset ninja-multi -DNOVA_BUILD_SAMPLES=ON
 cmake --build --preset ninja-multi-debug --target Nova-Samples-BuildTypes
-./Bin/Debug/Nova-Samples-BuildTypes
+./Bin/Windows-x86_64/Debug/Nova-Samples-BuildTypes
 
 cmake --build --preset ninja-multi-release --target Nova-Samples-BuildTypes
-./Bin/Release/Nova-Samples-BuildTypes
+./Bin/Windows-x86_64/Release/Nova-Samples-BuildTypes
 ```
 
 Log visibility by build type:

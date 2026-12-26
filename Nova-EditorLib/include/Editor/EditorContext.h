@@ -15,6 +15,7 @@
 #include "Editor/EditorRenderExtension.h"
 #include "Editor/EditorSelection.h"
 #include "Editor/FileDialogs.h"
+#include "Editor/GameBuildSettings.h"
 #include "Math/Camera.h"
 #include "Math/Light.h"
 #include "Renderer/RHI/RHI_Renderer.h"
@@ -117,7 +118,12 @@ namespace Nova::Editor {
         /** Copies a file into `directory` (inside the project assets); returns its virtual path. */
         std::filesystem::path ImportAsset(const std::filesystem::path& source, const std::filesystem::path& directory);
 
-        /** Exports the active project as a standalone game (asset pack + runtime); optionally runs it. */
+        /** Opens the Build dialog (platform, architecture, configuration). */
+        void PromptBuildProject();
+        bool ConsumeBuildDialogRequest();
+        GameBuildSettings& GetBuildSettings() { return m_BuildSettings; }
+        const GameBuildSettings& GetBuildSettings() const { return m_BuildSettings; }
+        /** Ships the active project with the current Build settings; optionally runs it. */
         void BuildProject(bool run);
 
         // --- Dialogs (asynchronous: act once the user picked a path) --------
@@ -198,6 +204,8 @@ namespace Nova::Editor {
         bool m_HasMessage = false;
         std::string m_MessageTitle;
         std::string m_MessageText;
+        bool m_BuildDialogRequested = false;
+        GameBuildSettings m_BuildSettings = GameBuildSettings::HostDefaults();
 
         EditorSelection m_Selection;
         Core::Math::Camera m_EditorCamera;

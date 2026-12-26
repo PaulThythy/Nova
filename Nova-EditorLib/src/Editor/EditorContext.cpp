@@ -403,10 +403,29 @@ namespace Nova::Editor {
         return virtualPath;
     }
 
+    void EditorContext::PromptBuildProject() {
+        if (!HasProject()) {
+            ShowMessage("Build", "Create or open a project first (File > New Project / Open Project).");
+            return;
+        }
+        m_BuildDialogRequested = true;
+    }
+
+    bool EditorContext::ConsumeBuildDialogRequest() {
+        const bool requested = m_BuildDialogRequested;
+        m_BuildDialogRequested = false;
+        return requested;
+    }
+
     void EditorContext::BuildProject(bool run) {
         auto project = Project::GetActive();
         if (!project) {
             ShowMessage("Build", "Create or open a project first (File > New Project / Open Project).");
+            return;
+        }
+
+        if (run && !m_BuildSettings.CanRunOnHost()) {
+            ShowMessage("Build", "Build and Run is only available when the target platform and architecture match this machine.");
             return;
         }
 
@@ -415,7 +434,7 @@ namespace Nova::Editor {
         if (!m_ScenePath.empty())
             SaveScene();
 
-        const GameExportResult result = ExportGame(*project);
+        const GameExportResult result = ExportGame(*project, m_BuildSettings);
         if (!result.m_Success) {
             ShowMessage("Build Failed", result.m_Message);
             return;

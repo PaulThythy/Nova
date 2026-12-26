@@ -19,6 +19,7 @@ namespace Nova::Editor::UI::Panels {
 
     private:
         void DrawMessagePopup(EditorContext& ctx);
+        void DrawBuildDialog(EditorContext& ctx);
 
         std::string m_MessageTitle;
         std::string m_MessageText;

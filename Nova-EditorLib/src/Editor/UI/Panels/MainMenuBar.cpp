@@ -3,6 +3,7 @@
 #include "imgui.h"
 
 #include "Editor/EditorContext.h"
+#include "Editor/GameBuildSettings.h"
 #include "Project/Project.h"
 
 namespace Nova::Editor::UI::Panels {
@@ -37,7 +38,7 @@ namespace Nova::Editor::UI::Panels {
                 if (ImGui::BeginMenu("Export")) {
                     ImGui::MenuItem("Selected as GLTF");
                     if (ImGui::MenuItem("Package", nullptr, false, hasProject))
-                        ctx.BuildProject(false);
+                        ctx.PromptBuildProject();
                     ImGui::EndMenu();
                 }
 
@@ -109,12 +110,9 @@ namespace Nova::Editor::UI::Panels {
 
             if (ImGui::BeginMenu("Build")) {
                 if (ImGui::MenuItem("Build Project", "Ctrl+B", false, hasProject))
-                    ctx.BuildProject(false);
-                if (ImGui::MenuItem("Build and Run", "Ctrl+Shift+B", false, hasProject))
-                    ctx.BuildProject(true);
+                    ctx.PromptBuildProject();
                 if (!hasProject)
                     ImGui::TextDisabled("Create or open a project to build a game.");
-                ImGui::MenuItem("Build Settings", nullptr, false, false);
                 ImGui::EndMenu();
             }
 
@@ -136,6 +134,7 @@ namespace Nova::Editor::UI::Panels {
 
         ImGui::PopStyleColor();
 
+        DrawBuildDialog(ctx);
         DrawMessagePopup(ctx);
     }
 
@@ -156,6 +155,85 @@ namespace Nova::Editor::UI::Panels {
                 ImGui::CloseCurrentPopup();
             ImGui::EndPopup();
         }
+    }
+    
+    //TODO put this in a new file
+    void MainMenuBar::DrawBuildDialog(EditorContext& ctx) {
+        constexpr const char* kPopupId = "Build Game";
+        if (ctx.ConsumeBuildDialogRequest())
+            ImGui::OpenPopup(kPopupId);
+
+        ImGui::SetNextWindowSize(ImVec2(520.0f, 0.0f), ImGuiCond_Appearing);
+        if (!ImGui::BeginPopupModal(kPopupId, nullptr, ImGuiWindowFlags_NoSavedSettings))
+            return;
+
+        GameBuildSettings& settings = ctx.GetBuildSettings();
+
+        constexpr const char* kPlatforms[] = { "Windows", "Linux" };
+        constexpr const char* kArchitectures[] = { "x86_64", "x86", "ARM64" };
+        constexpr const char* kConfigurations[] = { "Debug", "Release", "RelWithDebInfo", "MinSizeRel", "Dist" };
+
+        int platform = static_cast<int>(settings.m_Platform);
+        int architecture = static_cast<int>(settings.m_Architecture);
+        int configuration = static_cast<int>(settings.m_Configuration);
+
+        ImGui::TextUnformatted("Choose the target before building the game.");
+        ImGui::Spacing();
+
+        if (ImGui::Combo("Platform", &platform, kPlatforms, IM_ARRAYSIZE(kPlatforms)))
+            settings.m_Platform = static_cast<GameBuildPlatform>(platform);
+        if (ImGui::Combo("Architecture", &architecture, kArchitectures, IM_ARRAYSIZE(kArchitectures)))
+            settings.m_Architecture = static_cast<GameBuildArchitecture>(architecture);
+        if (ImGui::Combo("Configuration", &configuration, kConfigurations, IM_ARRAYSIZE(kConfigurations)))
+            settings.m_Configuration = static_cast<GameBuildConfiguration>(configuration);
+
+        ImGui::Spacing();
+        if (auto project = Core::Project::Project::GetActive()) {
+            const std::string gameName = project->GetConfig().m_Name.empty() ? "Game" : project->GetConfig().m_Name;
+            const auto outputDir = project->GetProjectDirectory() / "Build" / settings.OutputFolderName(gameName);
+            ImGui::TextWrapped("Output: %s", outputDir.string().c_str());
+        }
+
+        if (!settings.CanBuildOnHost()) {
+            ImGui::Spacing();
+            ImGui::TextWrapped("This editor can only produce a runtime for %s / %s. Other targets need a prebuilt runtime under Runtimes/.",
+                GameBuildSettings::HostDefaults().PlatformName(),
+                GameBuildSettings::HostDefaults().ArchitectureName());
+        }
+
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+
+        const bool canBuild = ctx.HasProject();
+        if (!canBuild)
+            ImGui::BeginDisabled();
+        if (ImGui::Button("Build", ImVec2(120.0f, 0.0f))) {
+            ImGui::CloseCurrentPopup();
+            ctx.BuildProject(false);
+        }
+        if (!canBuild)
+            ImGui::EndDisabled();
+
+        ImGui::SameLine();
+        const bool canRun = canBuild && settings.CanRunOnHost();
+        if (!canRun)
+            ImGui::BeginDisabled();
+        if (ImGui::Button("Build and Run", ImVec2(140.0f, 0.0f))) {
+            ImGui::CloseCurrentPopup();
+            ctx.BuildProject(true);
+        }
+        const bool runHovered = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
+        if (!canRun)
+            ImGui::EndDisabled();
+        if (!settings.CanRunOnHost() && runHovered)
+            ImGui::SetTooltip("Available when the target matches this machine.");
+
+        ImGui::SameLine();
+        if (ImGui::Button("Cancel", ImVec2(120.0f, 0.0f)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+            ImGui::CloseCurrentPopup();
+
+        ImGui::EndPopup();
     }
 
 } // namespace Nova::Editor::UI::Panels

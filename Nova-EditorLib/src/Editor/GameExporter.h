@@ -4,6 +4,7 @@
 #include <string>
 
 #include "Asset/AssetPackBuilder.h"
+#include "Editor/GameBuildSettings.h"
 #include "Project/Project.h"
 
 namespace Nova::Editor {
@@ -16,11 +17,13 @@ namespace Nova::Editor {
     };
 
     /**
-     * Ships a project as a standalone game in `<project>/Build/<Name>/`:
-     * `<Name>.npack` (every resource, obfuscated) + `<Name>[.exe]`, a copy of Nova-Runtime, which
-     * loads the pack sitting next to it. No editor code nor project file is needed to run it.
+     * Ships a project as a standalone game in
+     * `<project>/Build/<Name>-<Platform>-<Arch>-<Config>/`:
+     * `<Name>.npack` (every resource, obfuscated) + `<Name>[.exe]`, a copy of Nova-Runtime
+     * built for the chosen configuration (independent of the editor's own build type).
+     * No editor code nor project file is needed to run it.
      */
-    GameExportResult ExportGame(const Core::Project::Project& project);
+    GameExportResult ExportGame(const Core::Project::Project& project, const GameBuildSettings& settings);
 
     /** Starts the exported game as a separate process. */
     bool LaunchGame(const std::filesystem::path& executable, std::string& outError);
