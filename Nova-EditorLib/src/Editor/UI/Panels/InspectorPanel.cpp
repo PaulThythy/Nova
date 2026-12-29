@@ -42,6 +42,7 @@ namespace Nova::Editor::UI::Panels {
 
         ComponentUI::DrawTransformComponent(registry, entity);
         ComponentUI::DrawLightComponent(registry, entity);
+        ComponentUI::DrawMeshRendererComponent(registry, entity);
 
         ImGui::End();
     }
