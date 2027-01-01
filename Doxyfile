@@ -1,4 +1,4 @@
-# Doxyfile for Nova (engine: Nova-Core + Nova-App)
+# Doxyfile for Nova (engine + editor + runtime)
 # Generate docs:  doxygen Doxyfile
 # Open:           docs/html/index.html
 # Requires:       doxygen (>= 1.9) and Graphviz (dot) for UML / graphs
@@ -6,7 +6,7 @@
 # For Core-only docs, see Nova-Core/Doxyfile
 
 PROJECT_NAME           = "Nova"
-PROJECT_BRIEF          = "C++ game engine (Nova-Core + Nova-App)"
+PROJECT_BRIEF          = "C++ game engine (Nova-Core, Nova-EditorLib, Nova-Runtime)"
 PROJECT_NUMBER         =
 
 OUTPUT_DIRECTORY       = docs
@@ -20,7 +20,10 @@ ALLOW_UNICODE_NAMES    = YES
 
 INPUT                  = Nova-Core/include \
                          Nova-Core/src \
-                         Nova-App/src \
+                         Nova-EditorLib/include \
+                         Nova-EditorLib/src \
+                         Nova-Editor/src \
+                         Nova-Runtime/src \
                          README.md
 RECURSIVE              = YES
 FILE_PATTERNS          = *.h \
@@ -34,7 +37,7 @@ EXCLUDE_PATTERNS       = */vendors/* \
 USE_MDFILE_AS_MAINPAGE = README.md
 STRIP_FROM_PATH        = .
 STRIP_FROM_INC_PATH    = Nova-Core/include \
-                         Nova-App/src
+                         Nova-EditorLib/include
 
 # ---------------------------------------------------------------------------
 # Extraction
@@ -78,7 +81,7 @@ MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = YES
 SEARCH_INCLUDES        = YES
 INCLUDE_PATH           = Nova-Core/include \
-                         Nova-App/src
+                         Nova-EditorLib/include
 PREDEFINED             = NV_API= \
                          NV_CORE_EXPORTS= \
                          NV_BUILD_SHARED=
