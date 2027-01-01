@@ -10,10 +10,11 @@ struct CameraGPU {
     float _pad;
 };
 
+// Leading fields of SceneUniforms (NovaUniforms.slang); the rest of the block is not read here.
 struct SceneUniforms {
     CameraGPU m_Camera;
     int m_LightCount;
-    int m_LightIndex;
+    int m_ShadowViewCount;
 };
 
 struct InstanceGPU {

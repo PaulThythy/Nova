@@ -11,12 +11,11 @@ namespace Nova::Editor {
 
     /**
      * Editor-only passes plugged into the engine SceneRenderer:
-     * infinite grid (before the scene) and selection outline (mask + blur + composite, after the scene).
+     * infinite grid and selection outline (mask + blur + composite), both after tonemap.
      * Shaders come from the `Editor://` mount.
      */
     class EditorRenderExtension final : public Core::Renderer::ISceneRenderExtension {
     public:
-        void SetupPassesBeforeScene(Core::Renderer::RHI::RHI_RenderGraphBuilder& builder, const Core::Renderer::SceneRenderTargets& targets) override;
         void SetupPassesAfterScene(Core::Renderer::RHI::RHI_RenderGraphBuilder& builder, const Core::Renderer::SceneRenderTargets& targets) override;
         void OnRenderGraphReady(Core::Renderer::RHI::IRenderGraph& graph) override;
         void PrepareFrame(Core::Renderer::SceneRenderFrame& frame) override;

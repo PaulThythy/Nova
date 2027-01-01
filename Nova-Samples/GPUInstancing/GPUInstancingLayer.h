@@ -78,6 +78,7 @@ private:
     bool GrowEngineBuffer(Nova::Core::Renderer::RHI::RHI_GpuBufferHandle handle, uint32_t elementCount);
 
     void RenderShadowPass(Nova::Core::Renderer::RHI::IPassContext& ctx);
+    void RenderAABBPass(Nova::Core::Renderer::RHI::IPassContext& ctx);
     void RenderScenePass(Nova::Core::Renderer::RHI::IPassContext& ctx);
     void UploadFrameData(uint32_t width, uint32_t height);
     uint32_t DrawBatches(Nova::Core::Renderer::RHI::IPassContext& ctx,
@@ -106,9 +107,12 @@ private:
     std::unique_ptr<Nova::Core::Renderer::RHI::IRenderer> m_Renderer;
     Nova::Core::Renderer::RHI::RHI_ShaderHandle m_SceneShader;
     Nova::Core::Renderer::RHI::RHI_ShaderHandle m_AABBShader;
+    Nova::Core::Renderer::RHI::RHI_ShaderHandle m_ToneMapShader;
+    Nova::Core::Renderer::RHI::RHI_TextureHandle m_SceneHdr;
     Nova::Core::Renderer::RHI::RHI_TextureHandle m_SceneColor;
     Nova::Core::Renderer::RHI::RHI_TextureHandle m_SceneDepth;
     Nova::Core::Renderer::RHI::RHI_TextureHandle m_ShadowMaps;
+    void BindToneMapTexture();
 
     std::array<MeshSlot, kMeshSlotCount> m_MeshSlots;
     MeshSlot m_AABBMesh;

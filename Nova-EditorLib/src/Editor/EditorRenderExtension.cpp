@@ -44,7 +44,7 @@ namespace Nova::Editor {
 
     } // namespace
 
-    void EditorRenderExtension::SetupPassesBeforeScene(RHI::RHI_RenderGraphBuilder& fg, const SceneRenderTargets& targets) {
+    void EditorRenderExtension::SetupPassesAfterScene(RHI::RHI_RenderGraphBuilder& fg, const SceneRenderTargets& targets) {
         m_GridShader = fg.RegisterShader({
             .m_Name = "Grid",
             .m_Vertex = LoadShader("Editor://Shaders/Grid.vert.slang"),
@@ -53,21 +53,19 @@ namespace Nova::Editor {
             .m_AlphaBlend = true,
         });
 
-        const RHI::RHI_TextureHandle color = targets.m_Color;
-        const RHI::RHI_TextureHandle depth = targets.m_Depth;
+        const RHI::RHI_TextureHandle gridColor = targets.m_Color;
+        const RHI::RHI_TextureHandle gridDepth = targets.m_Depth;
         fg.AddPass("Grid",
             [=](RHI::RHI_PassBuilder& b) {
-                b.Read(color);
-                b.Write(color);
-                b.Read(depth);
-                b.Write(depth);
+                b.Read(gridColor);
+                b.Write(gridColor);
+                b.Read(gridDepth);
+                b.Write(gridDepth);
             },
             [this](RHI::IPassContext& ctx) {
                 RenderGrid(ctx);
             });
-    }
 
-    void EditorRenderExtension::SetupPassesAfterScene(RHI::RHI_RenderGraphBuilder& fg, const SceneRenderTargets& targets) {
         auto fullscreenVert = LoadShader("Editor://Shaders/SelectionFullscreen.vert.slang");
         auto maskVert = LoadShader("Editor://Shaders/SelectionMask.vert.slang");
 

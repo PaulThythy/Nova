@@ -13,6 +13,7 @@
 #include "ImGuizmo.h"
 
 #include "Editor/EditorContext.h"
+#include "Math/ShadowMapDesc.h"
 #include "Math/Transform.h"
 #include "Scene/Components/TransformComponent.h"
 
@@ -315,6 +316,30 @@ namespace Nova::Editor::UI::Panels {
         bool showAABB = sceneRenderer.IsAABBVisible();
         if (ImGui::Checkbox("Show AABB", &showAABB))
             sceneRenderer.SetShowAABB(showAABB);
+
+        auto& shadows = ctx.GetScene().GetShadowMaps();
+        ImGui::SameLine();
+        ImGui::SetNextItemWidth(110.0f);
+        const char* techniqueLabel = shadows.UsesRayTracing() ? "Shadows RT" : "Shadows Raster";
+        if (ImGui::BeginCombo("##ShadowTechnique", techniqueLabel)) {
+            if (ImGui::Selectable("Raster", shadows.m_Technique == Core::Math::ShadowTechnique::Raster))
+                shadows.m_Technique = Core::Math::ShadowTechnique::Raster;
+            if (ImGui::Selectable("Ray Traced", shadows.m_Technique == Core::Math::ShadowTechnique::RayTraced))
+                shadows.m_Technique = Core::Math::ShadowTechnique::RayTraced;
+            ImGui::EndCombo();
+        }
+        if (shadows.UsesRasterMaps()) {
+            ImGui::SameLine();
+            ImGui::SetNextItemWidth(90.0f);
+            const char* storageLabel = shadows.UsesArray() ? "Array" : "Atlas";
+            if (ImGui::BeginCombo("##ShadowStorage", storageLabel)) {
+                if (ImGui::Selectable("Atlas", shadows.m_Storage == Core::Math::ShadowStorage::Atlas))
+                    shadows.m_Storage = Core::Math::ShadowStorage::Atlas;
+                if (ImGui::Selectable("Array", shadows.m_Storage == Core::Math::ShadowStorage::Array))
+                    shadows.m_Storage = Core::Math::ShadowStorage::Array;
+                ImGui::EndCombo();
+            }
+        }
 
         if (ctx.IsPlaying())
             return;

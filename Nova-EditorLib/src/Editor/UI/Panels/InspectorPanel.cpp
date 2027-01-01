@@ -41,7 +41,7 @@ namespace Nova::Editor::UI::Panels {
         ImGui::Separator();
 
         ComponentUI::DrawTransformComponent(registry, entity);
-        ComponentUI::DrawLightComponent(registry, entity);
+        ComponentUI::DrawLightComponent(registry, entity, ctx.GetScene().GetShadowMaps());
         ComponentUI::DrawMeshRendererComponent(registry, entity);
 
         ImGui::End();

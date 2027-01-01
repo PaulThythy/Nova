@@ -245,25 +245,21 @@ namespace Nova::Editor {
             rotation = { 0.0f, 0.0f, glm::radians(-119.0f) };
             light->m_Intensity = 3.0f;
             light->m_LightShadow = true;
-            light->m_ShadowBiasConstant = 0.5f;
-            light->m_ShadowBiasSlope = 1.0f;
-            light->m_ShadowNormalBias = -0.05f;
+            light->m_ShadowDistance = 50.0f;
             break;
         case LightType::Point:
-            light->m_Intensity = 5.0f;
+            light->m_Intensity = 60.0f;
             light->m_Range = 15.0f;
             light->m_LightShadow = false;
             break;
         case LightType::Spot:
             rotation = { glm::radians(180.0f), glm::radians(-25.0f), glm::radians(180.0f) };
-            light->m_Intensity = 8.0f;
+            light->m_Intensity = 60.0f;
             light->m_Range = 20.0f;
             light->m_InnerCone = 15.0f;
             light->m_OuterCone = 30.0f;
             light->m_LightShadow = true;
-            light->m_ShadowBiasConstant = 0.2f;
-            light->m_ShadowBiasSlope = 0.4f;
-            light->m_ShadowNormalBias = -0.50f;
+            light->m_ShadowResolution = 1024;
             break;
         }
 

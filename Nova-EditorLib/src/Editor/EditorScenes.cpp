@@ -63,7 +63,7 @@ namespace Nova::Editor {
             return entity;
         }
 
-        void AddDirectionalLight(Scene& scene, const glm::vec3& position) {
+        void AddDirectionalLight(Scene& scene, const glm::vec3& position, float shadowDistance = 50.0f) {
             const entt::entity entity = scene.CreateEntity("DirectionalLight");
             scene.GetRegistry().emplace<TransformComponent>(entity,
                 position, glm::vec3(0.0f, 0.0f, glm::radians(-119.0f)), glm::vec3(1.0f));
@@ -74,9 +74,7 @@ namespace Nova::Editor {
             light->m_Color = glm::vec3(1.0f);
             light->m_Intensity = 3.0f;
             light->m_LightShadow = true;
-            light->m_ShadowBiasConstant = 0.5f;
-            light->m_ShadowBiasSlope = 1.0f;
-            light->m_ShadowNormalBias = -0.05f;
+            light->m_ShadowDistance = shadowDistance;
             scene.GetRegistry().emplace<LightComponent>(entity, light);
         }
 
@@ -129,14 +127,13 @@ namespace Nova::Editor {
             auto spot = std::make_shared<Light>();
             spot->m_Type = LightType::Spot;
             spot->m_Color = glm::vec3(1.0f);
-            spot->m_Intensity = 8.0f;
+            // Inverse-square falloff: ~5 at the 3.5 m the beam travels to the ground.
+            spot->m_Intensity = 60.0f;
             spot->m_Range = 20.0f;
             spot->m_InnerCone = 15.0f;
             spot->m_OuterCone = 30.0f;
             spot->m_LightShadow = true;
-            spot->m_ShadowBiasConstant = 0.2f;
-            spot->m_ShadowBiasSlope = 0.4f;
-            spot->m_ShadowNormalBias = -0.50f;
+            spot->m_ShadowResolution = 1024;
             scene->GetRegistry().emplace<LightComponent>(entity, spot);
         }
 
@@ -146,7 +143,7 @@ namespace Nova::Editor {
     std::unique_ptr<Scene> CreateStressTestScene(int objectCount) {
         auto scene = std::make_unique<Scene>("StressTest");
         AddMainCamera(*scene, glm::vec3(45.0f, 35.0f, 45.0f));
-        AddDirectionalLight(*scene, glm::vec3(0.0f, 20.0f, 0.0f));
+        AddDirectionalLight(*scene, glm::vec3(0.0f, 20.0f, 0.0f), 200.0f);
 
         AddMesh(*scene, "Ground", LoadMesh("Engine://Primitives/Plane"),
             glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(100.0f, 1.0f, 100.0f), glm::vec3(0.35f, 0.37f, 0.40f));

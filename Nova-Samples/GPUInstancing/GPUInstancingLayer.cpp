@@ -143,11 +143,17 @@ void GPUInstancingLayer::OnBegin() {
         m_ResizePending = false;
         if (m_PendingWidth > 0 && m_PendingHeight > 0) {
             m_Renderer->Resize(m_PendingWidth, m_PendingHeight);
-            if (auto* graph = m_Renderer->GetRenderGraph())
+            if (auto* graph = m_Renderer->GetRenderGraph()) {
                 graph->BindEngineShadowMaps(m_ShadowMaps);
+                BindToneMapTexture();
+            }
         }
     }
 
+    if (auto* graph = m_Renderer->GetRenderGraph(); graph && graph->ConsumeShadersReloaded()) {
+        graph->BindEngineShadowMaps(m_ShadowMaps);
+        BindToneMapTexture();
+    }
     m_Renderer->BeginFrame();
 
     const auto t0 = std::chrono::high_resolution_clock::now();
@@ -431,10 +437,12 @@ bool GPUInstancingLayer::CreateRenderer() {
         return AssetManager::Get().GetAsset(handle);
     };
 
-    auto sceneVert = acquireShader("Engine://Shaders/Scene.vert.slang");
-    auto sceneFrag = acquireShader("Engine://Shaders/Scene.frag.slang");
-    auto vertexColorFrag = acquireShader("Engine://Shaders/VertexColor.frag.slang");
-    if (!sceneVert || !sceneFrag || !vertexColorFrag)
+    auto sceneVert = acquireShader("Engine://Shaders/Scene/Scene.vert.slang");
+    auto sceneFrag = acquireShader("Engine://Shaders/Scene/Scene.frag.slang");
+    auto vertexColorFrag = acquireShader("Engine://Shaders/Debug/VertexColor.frag.slang");
+    auto fullscreenVert = acquireShader("Engine://Shaders/PostProcess/Fullscreen.vert.slang");
+    auto tonemapFrag = acquireShader("Engine://Shaders/PostProcess/Tonemap.frag.slang");
+    if (!sceneVert || !sceneFrag || !vertexColorFrag || !fullscreenVert || !tonemapFrag)
         return false;
 
     RHI_RenderGraphBuilder rg;
@@ -446,11 +454,22 @@ bool GPUInstancingLayer::CreateRenderer() {
         RHI_TextureUsage::ColorAttachment,
     }, RHI_ResourceState::Present);
 
+    const RHI_TextureUsage colorRtUsage = RHI_TextureUsage::ColorAttachment | RHI_TextureUsage::Sampled;
     m_SceneColor = rg.CreateTexture({
         static_cast<uint32_t>(width),
         static_cast<uint32_t>(height),
         RHI_TextureFormat::RGBA8,
-        RHI_TextureUsage::ColorAttachment | RHI_TextureUsage::Sampled,
+        colorRtUsage,
+    });
+    m_SceneHdr = rg.CreateTexture({
+        static_cast<uint32_t>(width),
+        static_cast<uint32_t>(height),
+        RHI_TextureFormat::RGBA16F,
+        colorRtUsage,
+        /*m_Layers*/ 1,
+        /*m_ResizeWithViewport*/ true,
+        /*m_ComparisonSampler*/ false,
+        /*m_RegisterImGui*/ false,
     });
     m_SceneDepth = rg.CreateTexture({
         static_cast<uint32_t>(width),
@@ -459,13 +478,15 @@ bool GPUInstancingLayer::CreateRenderer() {
         RHI_TextureUsage::DepthAttachment | RHI_TextureUsage::Sampled,
     });
     m_ShadowMaps = rg.CreateTexture({
-        SHADOW_MAP_RESOLUTION,
-        SHADOW_MAP_RESOLUTION,
+        SHADOW_ATLAS_MIN_SIZE,
+        SHADOW_ATLAS_MIN_SIZE,
         RHI_TextureFormat::Depth32,
         RHI_TextureUsage::DepthAttachment | RHI_TextureUsage::Sampled,
-        MAX_SHADOW_MAPS,
+        /*m_Layers*/ 1,
         /*m_ResizeWithViewport*/ false,
         /*m_ComparisonSampler*/ true,
+        /*m_RegisterImGui*/ false,
+        /*m_ArrayView*/ true,
     });
 
     m_SceneShader = rg.RegisterShader({
@@ -473,6 +494,7 @@ bool GPUInstancingLayer::CreateRenderer() {
         .m_Vertex = sceneVert,
         .m_Fragment = sceneFrag,
         .m_VertexLayout = RHI_VertexLayout::Mesh,
+        .m_ColorFormat = RHI_TextureFormat::RGBA16F,
     });
     m_AABBShader = rg.RegisterShader({
         .m_Name = "AABB",
@@ -484,10 +506,17 @@ bool GPUInstancingLayer::CreateRenderer() {
         .m_DepthWrite = false,
         .m_CullMode = RHI_CullMode::None,
     });
+    m_ToneMapShader = rg.RegisterShader({
+        .m_Name = "ToneMap",
+        .m_Vertex = fullscreenVert,
+        .m_Fragment = tonemapFrag,
+        .m_VertexLayout = RHI_VertexLayout::FullscreenQuad,
+        .m_DepthTest = false,
+        .m_DepthWrite = false,
+        .m_CullMode = RHI_CullMode::None,
+    });
 
-    // Clear every shadow layer so `nova.shadowMaps` leaves UNDEFINED before the scene samples it.
-    // Scene.frag.slang always samples the array (castShadow==0 early-outs in the shader,
-    // but the descriptor still requires SHADER_READ_ONLY_OPTIMAL).
+    // Clear the atlas so `nova.shadowMaps` leaves UNDEFINED before the scene samples it.
     rg.AddPass("Shadow",
         [&](RHI_PassBuilder& b) {
             b.Write(m_ShadowMaps);
@@ -498,12 +527,31 @@ bool GPUInstancingLayer::CreateRenderer() {
 
     rg.AddPass("Scene",
         [&](RHI_PassBuilder& b) {
-            b.Write(m_SceneColor);
+            b.Write(m_SceneHdr);
             b.Write(m_SceneDepth);
             b.Read(m_ShadowMaps);
         },
         [this](IPassContext& ctx) {
             RenderScenePass(ctx);
+        });
+
+    rg.AddPass("ToneMap",
+        [&](RHI_PassBuilder& b) {
+            b.Read(m_SceneHdr);
+            b.Write(m_SceneColor);
+        },
+        [this](IPassContext& ctx) {
+            if (m_ToneMapShader.IsValid())
+                ctx.DrawFullscreen(m_ToneMapShader);
+        });
+
+    rg.AddPass("AABB",
+        [&](RHI_PassBuilder& b) {
+            b.Read(m_SceneColor);
+            b.Write(m_SceneColor);
+        },
+        [this](IPassContext& ctx) {
+            RenderAABBPass(ctx);
         });
 
     rg.AddPass("UI",
@@ -514,10 +562,26 @@ bool GPUInstancingLayer::CreateRenderer() {
         [](IPassContext& /*ctx*/) {});
 
     m_Renderer->SetRenderGraph(rg.Build(api));
-    if (auto* graph = m_Renderer->GetRenderGraph())
+    if (auto* graph = m_Renderer->GetRenderGraph()) {
         graph->BindEngineShadowMaps(m_ShadowMaps);
+        BindToneMapTexture();
+    }
 
     return m_Renderer->GetRenderGraph() != nullptr;
+}
+
+void GPUInstancingLayer::BindToneMapTexture() {
+    auto* graph = m_Renderer ? m_Renderer->GetRenderGraph() : nullptr;
+    if (!graph || !m_ToneMapShader.IsValid() || !m_SceneHdr.IsValid())
+        return;
+    auto* shader = graph->GetShader(m_ToneMapShader);
+    if (!shader)
+        return;
+    uint64_t imageView = 0;
+    uint64_t sampler = 0;
+    if (!graph->GetSampledTextureNativeHandles(m_SceneHdr, imageView, sampler))
+        return;
+    shader->BindSampledTexture("tonemap.source", "tonemap.sourceSampler", imageView, sampler);
 }
 
 bool GPUInstancingLayer::LoadMeshes() {
@@ -606,7 +670,7 @@ void GPUInstancingLayer::GenerateLights() {
     LightGPU light{};
     light.m_Type = 0; // directional
     light.m_CastShadow = 0;
-    light.m_ShadowMapIndex = -1;
+    light.m_ShadowViewIndex = -1;
     light.m_Intensity = 3.5f;
     light.m_Color = glm::vec3(1.0f);
     light.m_Direction = glm::normalize(glm::vec3(-0.35f, -1.0f, -0.25f));
@@ -855,6 +919,9 @@ void GPUInstancingLayer::PrepareInstances() {
     scene.m_Camera.m_InvViewProj = glm::inverse(scene.m_Camera.m_ViewProj);
     scene.m_Camera.m_Position = camera.m_LookFrom;
     scene.m_LightCount = static_cast<int>(m_Lights.size());
+    scene.m_ShadowAtlasSize = glm::vec4(
+        static_cast<float>(SHADOW_ATLAS_MIN_SIZE), static_cast<float>(SHADOW_ATLAS_MIN_SIZE),
+        1.0f / static_cast<float>(SHADOW_ATLAS_MIN_SIZE), 1.0f / static_cast<float>(SHADOW_ATLAS_MIN_SIZE));
     m_Renderer->UpdateGpuBuffer(engine->m_Scene.m_Uniforms, &scene, sizeof(scene), 0);
 }
 
@@ -875,10 +942,8 @@ void GPUInstancingLayer::RenderShadowPass(IPassContext& ctx) {
     if (!m_ShadowMaps.IsValid())
         return;
 
-    for (uint32_t layer = 0; layer < MAX_SHADOW_MAPS; ++layer) {
-        ctx.BeginDepthLayer(m_ShadowMaps, layer, true);
-        ctx.EndDepthLayer();
-    }
+    ctx.BeginDepthLayer(m_ShadowMaps, 0, true);
+    ctx.EndDepthLayer();
 }
 
 void GPUInstancingLayer::RenderScenePass(IPassContext& ctx) {
@@ -887,10 +952,13 @@ void GPUInstancingLayer::RenderScenePass(IPassContext& ctx) {
     m_InstancesDrawn = 0;
     m_TrianglesDrawn = 0;
     m_DrawCalls += DrawBatches(ctx, m_SceneShader, m_ObjectBatches, RHI_PrimitiveTopology::Triangles);
-    if (m_ShowAABBs)
-        m_DrawCalls += DrawBatches(ctx, m_AABBShader, m_AABBBatches, RHI_PrimitiveTopology::Lines);
     const auto t1 = std::chrono::high_resolution_clock::now();
     m_RecordMs = std::chrono::duration<float, std::milli>(t1 - t0).count();
+}
+
+void GPUInstancingLayer::RenderAABBPass(IPassContext& ctx) {
+    if (m_ShowAABBs)
+        m_DrawCalls += DrawBatches(ctx, m_AABBShader, m_AABBBatches, RHI_PrimitiveTopology::Lines);
 }
 
 void GPUInstancingLayer::UploadFrameData(uint32_t width, uint32_t height) {
